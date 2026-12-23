@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;-webkit-user-select:none;cursor:default}
+.pill{position:absolute;inset:3px;border-radius:99px;background:rgba(17,15,13,.92);border:1px solid rgba(255,122,26,.35);display:flex;align-items:center;gap:10px;padding:0 16px 0 6px;opacity:0;transform:translateY(6px) scale(.96);transition:opacity .16s,transform .16s}
+.pill.on{opacity:1;transform:none}
+.logo{width:30px;height:30px;border-radius:50%;background:#ff7a1a;display:grid;place-items:center;flex:none}
+.logo svg{width:18px;height:18px}
+canvas{flex:1;height:26px;width:100%}
+</style>
+</head>
+<body>
+<div class="pill" id="p"><span class="logo"><svg viewBox="0 0 34 34" fill="none" stroke="#0b0a0b" stroke-width="3.6" stroke-linecap="round"><path d="M5 17v0M11 11v12M17 6v22M23 12v10M29 15v4"/></svg></span><canvas id="c"></canvas></div>
+<script>
+const { ipcRenderer } = require('electron');
+const p = document.getElementById('p'), cv = document.getElementById('c'), N = 11;
+let mode = 'idle', lv = new Array(N).fill(0), target = 0, t = 0, raf = 0;
+function frame() {
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1;
+  if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  t++;
+  if (mode === 'rec') { lv.shift(); lv.push(Math.min(1, target * (0.75 + Math.random() * 0.5))); target *= 0.85; }
+  else lv = lv.map((_, i) => 0.18 + 0.22 * Math.abs(Math.sin(t / 9 - i * 0.55)));
+  const gap = W / N;
+  g.lineCap = 'round'; g.lineWidth = 4; g.strokeStyle = mode === 'rec' ? '#ff7a1a' : '#9a8d82';
+  for (let i = 0; i < N; i++) { const h = 2 + lv[i] * (H / 2 - 3), x = gap * i + gap / 2; g.beginPath(); g.moveTo(x, H / 2 - h); g.lineTo(x, H / 2 + h); g.stroke(); }
+  if (mode !== 'idle') raf = requestAnimationFrame(frame);
+}
+ipcRenderer.on('state', (_, s) => {
+  const was = mode; mode = s; p.classList.toggle('on', s !== 'idle');
+  if (s === 'rec' && was !== 'rec') lv.fill(0);
+  if (s !== 'idle' && was === 'idle') { cancelAnimationFrame(raf); frame(); }
+});
+ipcRenderer.on('level', (_, v) => { target = Math.max(target, v); });
+</script>
+</body>
+</html>

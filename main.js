@@ -1,31 +1,87 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, shell, nativeImage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, shell, nativeImage, systemPreferences, clipboard, screen, session, desktopCapturer } = require('electron');
 const path = require('path'), fs = require('fs'), os = require('os'), cp = require('child_process');
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
-let win, tray, quitting = false;
+const MAC = process.platform === 'darwin';
+let win, tray, overlay, quitting = false;
 const procs = new Map(); let pid = 0;
 
-function show() { if (!win) return; win.show(); win.focus(); }
+// Apps launched from Finder get a minimal PATH, so Homebrew tools (whisper-cli, ffmpeg) would not be found.
+if (MAC) process.env.PATH = ['/opt/homebrew/bin', '/usr/local/bin', process.env.PATH].join(':');
+
+function show() { if (!win) return; if (MAC && app.dock) app.dock.show(); win.show(); win.focus(); }
 app.on('second-instance', show);
+app.on('activate', show);
+
+function macMenu() {
+  Menu.setApplicationMenu(Menu.buildFromTemplate([
+    { label: 'Voxa', submenu: [
+      { role: 'about' }, { type: 'separator' },
+      { label: 'Settings…', accelerator: 'Cmd+,', click: () => { show(); win.webContents.send('nav', 'settings'); } },
+      { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' }, { type: 'separator' },
+      { label: 'Quit Voxa', accelerator: 'Cmd+Q', click: () => { quitting = true; app.quit(); } }
+    ] },
+    { role: 'editMenu' },
+    { label: 'View', submenu: [{ role: 'reload' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }] },
+    { role: 'windowMenu' }
+  ]));
+}
+
+function makeOverlay() {
+  overlay = new BrowserWindow({
+    width: 168, height: 46, frame: false, transparent: true, resizable: false, movable: false, focusable: false,
+    skipTaskbar: true, hasShadow: false, alwaysOnTop: true, show: false, type: MAC ? 'panel' : undefined,
+    webPreferences: { nodeIntegration: true, contextIsolation: false }
+  });
+  overlay.setIgnoreMouseEvents(true);
+  overlay.setAlwaysOnTop(true, 'screen-saver');
+  overlay.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  overlay.loadFile(path.join(__dirname, 'overlay.html'));
+}
+function placeOverlay() {
+  const wa = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea, [w, h] = overlay.getSize();
+  overlay.setPosition(Math.round(wa.x + (wa.width - w) / 2), Math.round(wa.y + wa.height - h - 24));
+}
 
 app.whenReady().then(() => {
-  win = new BrowserWindow({
-    width: 1040, height: 720, minWidth: 380, minHeight: 560, title: 'Voxa', autoHideMenuBar: true,
+  const opts = {
+    width: 1040, height: 720, minWidth: 380, minHeight: 560, title: 'Voxa', backgroundColor: '#0b0a0b',
     icon: path.join(__dirname, 'tray.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: false, nodeIntegration: false, sandbox: false }
-  });
-  win.setMenu(null);
+  };
+  if (MAC) Object.assign(opts, { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 20 } });
+  else opts.autoHideMenuBar = true;
+  win = new BrowserWindow(opts);
+  if (MAC) macMenu(); else win.setMenu(null);
+  session.defaultSession.setPermissionRequestHandler((_, perm, cb) => cb(['media', 'display-capture', 'notifications', 'clipboard-read'].includes(perm)));
+  // Meeting system-audio capture: macOS uses the system screen picker, other platforms get the primary screen with loopback audio.
+  try {
+    session.defaultSession.setDisplayMediaRequestHandler((req, cb) => {
+      desktopCapturer.getSources({ types: ['screen'] }).then(sources => {
+        const s = sources.find(x => x.display_id && String(x.display_id) === String(screen.getPrimaryDisplay().id)) || sources[0];
+        if (!s) return cb({});
+        cb({ video: s, audio: req.audioRequested ? 'loopback' : undefined });
+      }).catch(() => cb({}));
+    }, undefined);
+  } catch (e) { console.warn('display media handler unavailable:', e.message); }
   win.loadFile(path.join(__dirname, 'index.html'));
-  win.on('close', e => { if (!quitting) { e.preventDefault(); win.hide(); } });
-  tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'tray.png')));
+  win.on('close', e => { if (!quitting) { e.preventDefault(); win.hide(); if (MAC && app.dock) app.dock.hide(); } });
+
+  const trayImg = MAC ? nativeImage.createFromPath(path.join(__dirname, 'trayTemplate.png')) : nativeImage.createFromPath(path.join(__dirname, 'tray.png'));
+  if (MAC) trayImg.setTemplateImage(true);
+  tray = new Tray(trayImg);
   tray.setToolTip('Voxa — hold your talk key to dictate');
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open Voxa', click: show },
     { label: 'Quit', click: () => { quitting = true; app.quit(); } }
   ]));
-  tray.on('click', show);
+  if (!MAC) tray.on('click', show);
+  if (MAC) {
+    if (!app.isPackaged && app.dock) app.dock.setIcon(path.join(__dirname, 'build/icon-mac.png'));
+    makeOverlay(); systemPreferences.askForMediaAccess('microphone').catch(() => {});
+  }
 });
 
-app.on('before-quit', () => { quitting = true; for (const p of procs.values()) { try { p.kill(); } catch {} } });
+app.on('before-quit', () => { quitting = true; stopHook(); for (const p of procs.values()) { try { p.kill(); } catch {} } });
 app.on('window-all-closed', () => {});
 
 const norm = p => p.replace(/^~/, os.homedir());
@@ -56,3 +112,133 @@ ipcMain.handle('spawn', (e, cmd, args) => {
 });
 ipcMain.handle('proc.write', (_, id, d) => { const p = procs.get(id); if (p && p.stdin.writable) p.stdin.write(d); return true; });
 ipcMain.handle('proc.kill', (_, id) => { const p = procs.get(id); if (p) { try { p.kill(); } catch {} } return true; });
+
+/* ---------- macOS: permissions ---------- */
+const axOk = () => !MAC || systemPreferences.isTrustedAccessibilityClient(false);
+ipcMain.handle('mac.perms', () => ({ mic: MAC ? systemPreferences.getMediaAccessStatus('microphone') : 'granted', ax: axOk() ? 'granted' : 'denied', screen: MAC ? systemPreferences.getMediaAccessStatus('screen') : 'granted' }));
+ipcMain.handle('mac.askMic', async () => {
+  if (systemPreferences.getMediaAccessStatus('microphone') === 'denied') shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone');
+  return systemPreferences.askForMediaAccess('microphone');
+});
+ipcMain.handle('mac.askAx', () => {
+  if (!systemPreferences.isTrustedAccessibilityClient(true)) shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility');
+  return axOk();
+});
+ipcMain.handle('mac.askScreen', async () => {
+  if (!MAC) return 'granted';
+  if (systemPreferences.getMediaAccessStatus('screen') !== 'granted') shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture');
+  return systemPreferences.getMediaAccessStatus('screen');
+});
+
+/* ---------- macOS: global hold-to-talk key ---------- */
+let hook = null, hookOn = false, hookSender = null, hookWait = null;
+const H = { keys: new Set(), down: new Set(), lock: true, on: false, locked: false, stopNext: false, prevA: false, t0: 0, lastTap: -1e9, safety: null };
+function uio() { if (!hook) hook = require('uiohook-napi'); return hook; }
+function codeToKey(c) {
+  const K = uio().UiohookKey, m = /^(Control|Alt|Shift|Meta)(Left|Right)$/.exec(c);
+  if (m) { const b = m[1] === 'Control' ? 'Ctrl' : m[1]; return K[m[2] === 'Right' ? b + 'Right' : b]; }
+  let x;
+  if ((x = /^Key([A-Z])$/.exec(c))) return K[x[1]];
+  if ((x = /^Digit(\d)$/.exec(c))) return K[x[1]];
+  return K[c];
+}
+const emit = ev => { if (hookSender && !hookSender.isDestroyed()) hookSender.send('hold', ev); };
+function fin() { emit('UP'); H.on = H.locked = H.stopNext = false; clearTimeout(H.safety); }
+function evaluate() {
+  const a = H.keys.size > 0 && [...H.keys].every(k => H.down.has(k)), now = Date.now();
+  if (a && !H.prevA) {
+    if (H.locked) H.stopNext = true;
+    else { H.on = true; H.t0 = now; emit('DOWN'); clearTimeout(H.safety); H.safety = setTimeout(() => { if (H.on) fin(); }, 600000); }
+  } else if (!a && H.prevA) {
+    if (H.locked) { if (H.stopNext) fin(); }
+    else if (H.on) {
+      const held = now - H.t0;
+      if (H.lock && held < 300 && now - H.lastTap < 700) { H.locked = true; H.lastTap = -1e9; emit('LOCKED'); }
+      else { if (held < 300) H.lastTap = now; fin(); }
+    }
+  }
+  H.prevA = a;
+}
+function onKeyDown(e) {
+  if (H.keys.has(e.keycode)) { H.down.add(e.keycode); evaluate(); return; }
+  // Talk key used as a modifier for a normal shortcut (e.g. Option+E): drop this recording.
+  if (H.on && !H.locked && Date.now() - H.t0 < 1500) { H.on = false; H.prevA = false; H.down.clear(); clearTimeout(H.safety); emit('CANCEL'); }
+}
+function onKeyUp(e) { if (H.keys.has(e.keycode)) { H.down.delete(e.keycode); evaluate(); } }
+function startHook() {
+  const { uIOhook } = uio();
+  if (hookOn) return true;
+  if (!axOk()) return false;
+  uIOhook.on('keydown', onKeyDown); uIOhook.on('keyup', onKeyUp);
+  uIOhook.start(); hookOn = true; return true;
+}
+function stopHook() {
+  clearInterval(hookWait); hookWait = null;
+  if (!hookOn) return;
+  const { uIOhook } = uio();
+  uIOhook.removeListener('keydown', onKeyDown); uIOhook.removeListener('keyup', onKeyUp);
+  try { uIOhook.stop(); } catch {}
+  hookOn = false;
+}
+ipcMain.handle('hold.start', (e, codes, lock) => {
+  hookSender = e.sender;
+  const ks = (codes || []).map(codeToKey).filter(k => k != null);
+  if (!ks.length) return { ok: false, err: 'unsupported key' };
+  H.keys = new Set(ks); H.down.clear(); H.lock = !!lock; H.on = H.locked = H.stopNext = H.prevA = false;
+  try {
+    if (startHook()) { emit('ready'); return { ok: true }; }
+    clearInterval(hookWait);
+    hookWait = setInterval(() => { if (axOk()) { clearInterval(hookWait); hookWait = null; try { startHook(); emit('ready'); } catch (er) { emit('err ' + er.message); } } }, 1500);
+    return { ok: false, err: 'accessibility' };
+  } catch (er) { return { ok: false, err: er.message }; }
+});
+ipcMain.handle('hold.stop', () => { stopHook(); H.down.clear(); H.on = H.locked = false; return true; });
+
+/* ---------- macOS: paste and selection via synthetic Cmd+V / Cmd+C ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function tap(key, mods) { const { uIOhook, UiohookKey: K } = uio(); uIOhook.keyTap(K[key], (mods || []).map(m => K[m])); }
+function saveClip() { return clipboard.availableFormats().map(f => ({ f, b: clipboard.readBuffer(f) })).filter(x => x.b.length); }
+function restoreClip(saved) {
+  if (!saved.length) return;
+  const data = {};
+  for (const { f, b } of saved) { if (f === 'text/plain') data.text = b.toString('utf8'); else if (f === 'text/html') data.html = b.toString('utf8'); else if (f === 'text/rtf') data.rtf = b.toString('utf8'); }
+  if (Object.keys(data).length) clipboard.write(data);
+  else { const img = clipboard.readImage(); if (img.isEmpty()) clipboard.writeBuffer(saved[0].f, saved[0].b); }
+}
+ipcMain.handle('mac.paste', async (_, text, enter) => {
+  if (!axOk()) return { ok: false, err: 'Voxa needs Accessibility access to paste. Open Settings → Desktop access.' };
+  let saved = [];
+  try { saved = saveClip(); } catch {}
+  const img = clipboard.readImage();
+  clipboard.writeText(text);
+  await sleep(30);
+  tap('V', ['Meta']);
+  if (enter) { await sleep(140); tap('Enter'); }
+  setTimeout(() => {
+    if (clipboard.readText() !== text) return;
+    try { if (!img.isEmpty()) clipboard.writeImage(img); else restoreClip(saved); } catch {}
+  }, 900);
+  return { ok: true };
+});
+ipcMain.handle('mac.copySelection', async () => {
+  if (!axOk()) return '';
+  let saved = [];
+  try { saved = saveClip(); } catch {}
+  clipboard.clear();
+  tap('C', ['Meta']);
+  let t = '';
+  for (let i = 0; i < 12 && !t; i++) { await sleep(25); t = clipboard.readText(); }
+  try { restoreClip(saved); } catch {}
+  return t;
+});
+
+/* ---------- macOS: floating recording pill ---------- */
+let ovState = 'idle';
+ipcMain.on('overlay.state', (_, s) => {
+  if (!overlay || overlay.isDestroyed()) return;
+  if (s !== 'idle' && ovState === 'idle') { placeOverlay(); overlay.showInactive(); }
+  ovState = s;
+  overlay.webContents.send('state', s);
+  if (s === 'idle') setTimeout(() => { if (ovState === 'idle' && !overlay.isDestroyed()) overlay.hide(); }, 220);
+});
+ipcMain.on('overlay.level', (_, v) => { if (overlay && !overlay.isDestroyed() && ovState === 'rec') overlay.webContents.send('level', v); });

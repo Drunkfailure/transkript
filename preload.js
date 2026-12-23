@@ -27,6 +27,16 @@ const desktop = {
   window: { show: () => inv('win.show'), setOptions: noop },
   app: { dock: { setIcon: noop } },
   Menu: { setApplicationMenu: noop },
-  install: { state: async () => 'installed', open: noop, request: noop }
+  install: { state: async () => 'installed', open: noop, request: noop },
+  notification: { show: async o => { new Notification('Voxa', { body: o.body, silent: true }); return true; } }
 };
+if (process.platform === 'darwin') {
+  const holdFns = [];
+  ipc.on('hold', (_, ev) => holdFns.forEach(f => { try { f(ev); } catch (e) { console.error(e); } }));
+  desktop.hold = { start: (codes, lock) => inv('hold.start', codes, lock), stop: () => inv('hold.stop'), on: f => holdFns.push(f) };
+  desktop.mac = { perms: () => inv('mac.perms'), askMic: () => inv('mac.askMic'), askAx: () => inv('mac.askAx'), askScreen: () => inv('mac.askScreen'), paste: (t, enter) => inv('mac.paste', t, enter), copySelection: () => inv('mac.copySelection') };
+  desktop.overlay = { state: s => ipc.send('overlay.state', s), level: v => ipc.send('overlay.level', v) };
+  window.addEventListener('DOMContentLoaded', () => document.documentElement.classList.add('mac'));
+}
+ipc.on('nav', (_, v) => { const b = document.querySelector('[data-v="' + v + '"]'); if (b) b.click(); });
 window.claude = { use: async name => { if (name === 'desktop') return desktop; throw new Error('not available'); } };

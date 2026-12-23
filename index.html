@@ -13,17 +13,22 @@
    PICTURE: the yellow talk key with a live waveform strip across the console.
    COLOUR and TYPE: white, black ink, concrete planes, safety yellow only on the talk key; Space Grotesk.
    LAYOUT: sidebar of sections, console on top of Home, stats ruled in one row, log below. */
-:root{color-scheme:dark;--bg:#0b0a0b;--ink:#f7f2f5;--mute:#a899a2;--plane:#151115;--line:#2e2230;--y:#ff2e93;--red:#ff7aa8;--card:#181318}
+:root{color-scheme:dark;--bg:#0b0a0b;--ink:#f7f3ef;--mute:#a89d94;--plane:#151210;--line:#2e2621;--y:#ff7a1a;--on-y:#1a0d03;--red:#ff4d3d;--card:#181412}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+html.mac body{-webkit-font-smoothing:antialiased}
+html.mac .side{padding-top:52px}
+@media(min-width:721px){html.mac .side{position:sticky;top:0;height:100vh;overflow-y:auto}}
+html.mac main{padding-top:max(36px,3vw)}
+::selection{background:rgba(255,122,26,.35)}
 h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance;font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 12px;width:100%}
 .mute{color:var(--mute)}.small{font-size:14px}
-input[type=checkbox]{accent-color:#ff2e93}
+input[type=checkbox]{accent-color:#ff7a1a}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -36,15 +41,15 @@ input[type=checkbox]{accent-color:#ff2e93}
 .brand i{width:26px;height:26px;border-radius:8px;background:var(--y);display:grid;place-items:center}
 .brand i::after{content:"";width:10px;height:10px;border-radius:50%;background:#0b0a0b}
 .nav button{display:block;width:100%;text-align:left;border:0;background:none;font-weight:500}
-.nav button[aria-current=true]{background:#2b1424;color:var(--y);font-weight:600}
+.nav button[aria-current=true]{background:#2b1a0c;color:var(--y);font-weight:600}
 .side .foot{margin-top:auto;padding:10px;font-size:13px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:6px}
-.dot.on{background:#ff2e93;box-shadow:0 0 8px #ff2e93}
+.dot.on{background:#ff7a1a;box-shadow:0 0 8px #ff7a1a}
 main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
 .view{display:none}.view.on{display:block}
 .banner{border:1px solid var(--ink);border-radius:12px;padding:14px 16px;margin-bottom:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .banner p{margin:0;flex:1 1 260px}
-.banner button{background:var(--y);color:#fff;border-color:var(--y)}
+.banner button{background:var(--y);color:var(--on-y);font-weight:600;border-color:var(--y)}
 @media(max-width:720px){.app{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto;padding:10px;gap:2px;align-items:center}.brand{padding:0 10px 0 4px;font-size:17px}.nav{display:flex}.nav button{white-space:nowrap;width:auto}.side .foot{display:none}}
 </style>
 <div class="app">
@@ -52,6 +57,7 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
   <div class="brand"><i></i>Voxa</div>
   <nav class="nav" id="nav">
     <button data-v="home" aria-current="true">Home</button>
+    <button data-v="notes">Notes</button>
     <button data-v="features">Features</button>
     <button data-v="history">History</button>
     <button data-v="style">Style</button>
@@ -65,20 +71,20 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
 <div id="banner"></div>
 
 <style>
-.console{background:radial-gradient(120% 140% at 0% 0%,#3d1029 0%,#170b13 55%,#0b0a0b 100%);border:1px solid #4a1d38;color:#f7f2f5;border-radius:20px;padding:clamp(20px,3vw,34px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,34px);align-items:center}
-.talk{width:clamp(120px,16vw,168px);aspect-ratio:1;border-radius:50%;border:0;background:var(--y);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 10px rgba(255,46,147,.18),inset 0 -8px 0 rgba(0,0,0,.18);transition:transform .15s}
+.console{background:radial-gradient(120% 140% at 0% 0%,#3d1f08 0%,#170e07 55%,#0b0a0b 100%);border:1px solid #4a2810;color:#f7f3ef;border-radius:20px;padding:clamp(20px,3vw,34px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,34px);align-items:center}
+.talk{width:clamp(120px,16vw,168px);aspect-ratio:1;border-radius:50%;border:0;background:var(--y);color:var(--on-y);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(255,122,26,.18),inset 0 -8px 0 rgba(0,0,0,.18);transition:transform .15s}
 .talk:active{transform:scale(.97)}
 .talk svg{width:42%;height:42%}
-.talk.rec{background:#fff;color:#ff2e93;box-shadow:0 0 0 10px rgba(255,46,147,.35);animation:pulse 1.4s infinite}
+.talk.rec{background:#fff;color:#ff7a1a;box-shadow:0 0 0 10px rgba(255,122,26,.35);animation:pulse 1.4s infinite}
 .talk.busy{opacity:.7}
-@keyframes pulse{50%{box-shadow:0 0 0 18px rgba(255,46,147,.12)}}
+@keyframes pulse{50%{box-shadow:0 0 0 18px rgba(255,122,26,.12)}}
 .cons-r{display:grid;gap:14px}
 .state{font-size:clamp(24px,3vw,34px);font-weight:600;line-height:1.1}
 .wave{height:64px;position:relative}.wave canvas{position:absolute;inset:0;width:100%;height:100%}
-.live{min-height:48px;color:#e0cfd9;font-size:17px}
+.live{min-height:48px;color:#e6d8cc;font-size:17px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{min-height:34px;border-radius:99px;border:1px solid #5a3350;background:none;color:#f7f2f5;font-size:14px}
-.chip[aria-pressed=true]{background:#ff2e93;color:#fff;border-color:#ff2e93}
+.chip{min-height:34px;border-radius:99px;border:1px solid #5a3d26;background:none;color:#f7f3ef;font-size:14px}
+.chip[aria-pressed=true]{background:#ff7a1a;color:var(--on-y);font-weight:600;border-color:#ff7a1a}
 .usage{margin:22px 0 0;display:grid;gap:10px}
 .ur{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,190px);gap:12px;align-items:center;font-size:13px}
 .ur span{color:var(--mute)}.ur em{font-style:normal;text-align:right}
@@ -154,7 +160,79 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
     <div class="fc"><h3><b>11</b>Any language</h3><p>Choose a language or set Auto-detect, and Voxa follows what you speak.</p><div class="try">Settings, Language.</div></div>
     <div class="fc"><h3><b>12</b>Pick your mic</h3><p>Choose which microphone Voxa listens to, like a headset or a desk mic.</p><div class="try">Settings, Microphone.</div></div>
     <div class="fc"><h3><b>13</b>Usage bar</h3><p>See how much of your free Groq audio limit you used this hour and today, and when it frees up.</p><div class="try">On the Home screen.</div></div>
+    <div class="fc"><h3><b>14</b>Voice Notes</h3><p>Capture quick voice notes right inside Voxa without pasting into another app. Append by voice, pin, search, or turn into bullets.</p><div class="try">Open the Notes tab and hit Dictate note.</div></div>
+    <div class="fc"><h3><b>15</b>Meeting notetaker</h3><p>Record a whole meeting — your mic plus the other speakers’ audio — labelled You: and Speaker 1: live, then numbered (Speaker 2:, Speaker 3:) and named per speaker, then Voxa writes the main points, decisions and action items.</p><div class="try">Notes tab, then Start meeting.</div></div>
   </div>
+</section>
+
+<style>
+.nbar{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;margin-bottom:18px}
+.nbar-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.nrec{display:inline-flex;align-items:center;gap:8px;background:var(--y);color:var(--on-y);border-color:var(--y);font-weight:600}
+.nrec svg{width:18px;height:18px}
+.nrec.rec{background:#fff;color:#ff7a1a;border-color:#fff;box-shadow:0 0 0 4px rgba(255,122,26,.3)}
+.nrec.busy{opacity:.7}
+.nbar textarea{min-height:68px;resize:vertical}
+.nbar-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.nbar-foot button{background:var(--plane)}
+.ngrid{display:grid;gap:12px}
+.ncard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:8px}
+.ncard.pin{border-color:var(--y)}
+.ncard input.ntitle{border:0;background:none;padding:0;font-weight:600;font-size:17px}
+.ncard input.ntitle:focus{outline:none}
+.ncard textarea.nbody{border:0;background:none;padding:0;resize:vertical;min-height:60px;line-height:1.5;color:var(--ink)}
+.ncard textarea.nbody:focus{outline:none}
+.nfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.nacts{display:flex;gap:6px;flex-wrap:wrap}
+.nacts button{min-height:32px;font-size:13px;padding:0 10px}
+.nacts button.on{border-color:var(--y);color:var(--y)}
+.meet{background:radial-gradient(120% 150% at 0% 0%,#3d1f08 0%,#170e07 55%,var(--card) 100%);border:1px solid #4a2810;border-radius:16px;padding:16px;display:grid;gap:10px;margin-bottom:18px}
+.meet-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.meet-top input{flex:1 1 220px;border:1px solid #5a3d26;background:rgba(11,10,11,.5)}
+.meetBtn{background:var(--y);color:var(--on-y);border-color:var(--y);font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.meetBtn.rec{background:#fff;color:#ff7a1a;border-color:#fff;box-shadow:0 0 0 6px rgba(255,122,26,.3)}
+.meetBtn.busy{opacity:.7}
+.meetBtn .sq{width:11px;height:11px;border-radius:3px;background:currentColor}
+.meetBtn.rec .sq{border-radius:50%;animation:pulse 1.4s infinite}
+.mclock{font-variant-numeric:tabular-nums;font-weight:600;color:var(--y);min-width:64px;text-align:center}
+.mstat{font-size:14px;color:var(--mute)}
+.mlive{background:rgba(11,10,11,.55);border:1px solid #4a2810;border-radius:12px;padding:10px 12px;min-height:56px;max-height:210px;overflow-y:auto;white-space:pre-wrap;font-size:14px;color:#e6d8cc}
+.mlive:empty::before{content:'Live transcript will appear here as the meeting goes…';color:var(--mute)}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;margin-bottom:12px}
+.mcard-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mcard-head input{border:0;background:none;padding:0;font-weight:600;font-size:17px;flex:1 1 200px}
+.mcard-head input:focus{outline:none}
+.msum{display:grid;gap:10px}
+.msum h4{margin:0 0 4px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--y)}
+.msum p{margin:0 0 6px;font-size:15px}
+.msum ul{margin:0;padding-left:20px;font-size:15px}
+.msum li{margin:3px 0}
+.mcard details{font-size:14px;color:var(--mute)}
+.mcard details summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:14px}
+.mcard details p{white-space:pre-wrap;margin:8px 0 0;max-height:260px;overflow-y:auto}
+.mbge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#2b1a0c;color:var(--y);border:1px solid #5a3d26}
+</style>
+<section class="view" id="v-notes">
+  <div class="head"><h1>Notes</h1><input id="nq" placeholder="Search notes & meetings" style="max-width:300px"></div>
+  <div class="meet">
+    <div class="meet-top">
+      <button type="button" class="meetBtn" id="meetBtn"><span class="sq"></span><span id="meetBtnLbl">Start meeting</span></button>
+      <span class="mclock" id="meetClock">00:00</span>
+      <input id="meetTitle" placeholder="Meeting title (optional)">
+    </div>
+    <div class="mstat" id="meetStat">Record a meeting and Voxa transcribes it live — You: is you, Speaker 1: is everyone else combined — then numbers the others Speaker 1, Speaker 2, Speaker 3 (or their name once identified) and writes the main points, decisions and action items. On a Mac, allow Screen Recording to also capture the other speakers’ audio.</div>
+    <div class="mlive" id="meetLive"></div>
+  </div>
+  <div id="meetList"></div>
+  <div class="nbar">
+    <div class="nbar-top">
+      <button type="button" class="nrec" id="noteRec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="noteRecLbl">Dictate note</span></button>
+      <span class="mute small" id="noteStat">Click to record a voice note right into Voxa, or type one below.</span>
+    </div>
+    <textarea id="noteDraft" placeholder="Take a quick note… (Cmd/Ctrl+Enter to save)"></textarea>
+    <div class="nbar-foot"><span class="mute small">Saved locally in your Voxa folder.</span><button type="button" id="noteSave">Save note</button></div>
+  </div>
+  <div class="ngrid" id="noteList"></div>
 </section>
 
 <section class="view" id="v-history">
@@ -183,7 +261,7 @@ label.f small{font-weight:400;color:var(--mute);font-size:14px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center}
 .row button{min-height:42px}
 .add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;padding:14px;background:var(--plane);border-radius:12px}
-.add button{background:var(--y);color:#fff;border-color:var(--y)}
+.add button{background:var(--y);color:var(--on-y);font-weight:600;border-color:var(--y)}
 @media(max-width:600px){.row,.add{grid-template-columns:1fr}}
 </style>
 <section class="view" id="v-dict">
@@ -215,7 +293,7 @@ code{font-size:13px;background:var(--plane);padding:2px 6px;border-radius:6px;ov
     <h2 style="border:0;margin-top:0;padding-top:0">Speech engine</h2>
     <label class="f">Engine<select id="engine">
       <option value="groq">Cloud Whisper via Groq (fast, needs free API key)</option>
-      <option value="local">Local Whisper (private, runs on your PC)</option>
+      <option value="local">Local Whisper (private, runs on your computer)</option>
       <option value="builtin">Claude built-in dictation (in Claude's window only)</option>
     </select></label>
     <label class="f">Groq API key<small>Free at console.groq.com → API Keys. Stored only in your Voxa folder.</small><input id="groqKey" type="password" autocomplete="off" placeholder="gsk_…"></label>
@@ -259,10 +337,10 @@ const MODES=[
  {id:'notes',n:'Notes',d:'Bullet points you can scan later.',p:'Turn this dictated text into concise bullet-point notes using "- " bullets. Keep every fact, number, name and action item.'},
  {id:'custom',n:'Custom',d:'Your own instructions, below.',p:''},
  {id:'raw',n:'Raw',d:'Exactly what the engine heard. No AI.',p:''}];
-const isWin=()=>plat==='win32';
-let D=null,sample=null,dict=null,plat='',home='',dir='',full=false,engineOk=false,regKey='';
-let st={cfg:{engine:'groq',groqKey:'',localCmd:'whisper-cli -m "%USERPROFILE%\\whisper\\ggml-base.en.bin" -f "{file}" -nt -np',hotkey:'CmdOrCtrl+Shift+Space',holdKeys:['ControlLeft','AltLeft'],mic:'',mode:'clean',autoPaste:true,aiClean:true,notify:false,custom:'Write like a confident founder: short sentences, no fluff.',wake:'Voxa',lang:'en',hands:true},hist:[],dict:[{from:'claude code',to:'Claude Code'},{from:'n eight n',to:'n8n'},{from:'go high level',to:'GoHighLevel'}],snips:[{trigger:'my booking link',text:'You can grab a time that works for you here: https://cal.com/your-link'}]};
-let phase='idle',t0=0,rec=null,liveTxt='',finals='';
+const isWin=()=>plat==='win32',isMac=()=>plat==='darwin';
+let D=null,sample=null,dict=null,plat='',home='',dir='',full=false,engineOk=false,regKey='',macP={mic:'granted',ax:'granted',screen:'granted'};
+let st={cfg:{engine:'groq',groqKey:'',localCmd:'whisper-cli -m "%USERPROFILE%\\whisper\\ggml-base.en.bin" -f "{file}" -nt -np',hotkey:'CmdOrCtrl+Shift+Space',holdKeys:['ControlLeft','AltLeft'],mic:'',mode:'clean',autoPaste:true,aiClean:true,notify:false,custom:'Write like a confident founder: short sentences, no fluff.',wake:'Voxa',lang:'en',hands:true},hist:[],notes:[],meetings:[],dict:[{from:'claude code',to:'Claude Code'},{from:'n eight n',to:'n8n'},{from:'go high level',to:'GoHighLevel'}],snips:[{trigger:'my booking link',text:'You can grab a time that works for you here: https://cal.com/your-link'}]};
+let phase='idle',t0=0,rec=null,liveTxt='',finals='',noteTarget=null;
 
 /* ---------- storage ---------- */
 let saveT;
@@ -275,7 +353,7 @@ async function load(){let j=null;
  if(j){try{const o=JSON.parse(j);st={...st,...o,cfg:{...st.cfg,...o.cfg}}}catch{}}}
 
 /* ---------- UI ---------- */
-$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#nav button').forEach(x=>x.setAttribute('aria-current',x===b));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));if(b.dataset.v==='history')renderHist()};
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#nav button').forEach(x=>x.setAttribute('aria-current',x===b));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));if(b.dataset.v==='history')renderHist();if(b.dataset.v==='notes'){renderNotes();renderMeetings()}};
 function words(s){return (s.trim().match(/\S+/g)||[]).length}
 function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
 const LIM={h:7200,d:28800};
@@ -298,6 +376,180 @@ function entryHTML(h){const m=MODES.find(x=>x.id===h.mode);return `<div class="e
 function renderRecent(){const r=st.hist.slice(0,4);$('#recent').innerHTML=r.length?r.map(entryHTML).join(''):'<div class="empty">Nothing yet. Your first dictation shows up here.</div>';renderStats()}
 function renderHist(){const q=$('#q').value.toLowerCase();const r=st.hist.filter(h=>!q||h.out.toLowerCase().includes(q)||h.raw.toLowerCase().includes(q));$('#hist').innerHTML=r.length?r.map(entryHTML).join(''):'<div class="empty">'+(q?'No matches.':'No history yet.')+'</div>'}
 $('#q').oninput=renderHist;
+function addNote(body,title){body=(body||'').trim();if(!body)return;const n={id:Date.now()+Math.random(),t:Date.now(),u:Date.now(),title:(title||'').trim(),body,pin:false};st.notes=st.notes||[];st.notes.unshift(n);save();renderNotes();return n}
+function renderNotes(){st.notes=st.notes||[];const q=($('#nq')?.value||'').toLowerCase();
+ const r=[...st.notes].filter(n=>!q||(n.title||'').toLowerCase().includes(q)||(n.body||'').toLowerCase().includes(q)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.u-a.u);
+ $('#noteList').innerHTML=r.length?r.map(n=>`<div class="ncard${n.pin?' pin':''}" data-nid="${n.id}"><input class="ntitle" value="${esc(n.title||'')}" placeholder="Untitled note" data-nt="${n.id}"><textarea class="nbody" rows="${Math.min(12,Math.max(2,(n.body||'').split('\n').length+1))}" data-nb="${n.id}">${esc(n.body||'')}</textarea><div class="nfoot"><span>${esc(when(n.u||n.t))} · ${words(n.body||'')} words</span><div class="nacts"><button type="button" data-nrec="${n.id}">+ Voice</button><button type="button" data-nbul="${n.id}">Bullets</button><button type="button" class="${n.pin?'on':''}" data-npin="${n.id}">${n.pin?'Pinned':'Pin'}</button><button type="button" data-ncopy="${n.id}">Copy</button><button type="button" data-ndel="${n.id}" aria-label="Delete">✕</button></div></div></div>`).join(''):'<div class="empty">'+(q?'No matching notes.':'No notes yet. Hit Dictate note or type one above.')+'</div>'}
+$('#nq').oninput=()=>{renderNotes();renderMeetings()};
+$('#noteSave').onclick=()=>{const d=$('#noteDraft');if(!d.value.trim())return;addNote(d.value);d.value='';d.focus()};
+$('#noteDraft').onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();$('#noteSave').click()}};
+$('#noteRec').onclick=()=>{if(phase==='busy')return;if(phase==='rec'){stop();return}noteTarget='new';toggle(true)};
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.nt){const n=(st.notes||[]).find(x=>String(x.id)===t.dataset.nt);if(n){n.title=t.value;n.u=Date.now();save()}}if(t.dataset.nb){const n=(st.notes||[]).find(x=>String(x.id)===t.dataset.nb);if(n){n.body=t.value;n.u=Date.now();save()}}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-nrec],[data-nbul],[data-npin],[data-ncopy],[data-ndel]');if(!b)return;
+ const id=b.dataset.nrec||b.dataset.nbul||b.dataset.npin||b.dataset.ncopy||b.dataset.ndel;
+ const n=(st.notes||[]).find(x=>String(x.id)===id);if(!n)return;
+ if(b.dataset.nrec){if(phase==='busy')return;if(phase==='rec'){stop();return}noteTarget=n.id;toggle(true)}
+ else if(b.dataset.nbul){if(!n.body.trim())return;const prev=b.textContent;b.textContent='…';b.disabled=true;
+  const out=await ai(`Turn this note into concise, well-organized bullet-point notes using "- " bullets. Keep every fact, number, name and action item. Return ONLY the bullet points.\nNote:\n"""${n.body}"""`,false);
+  b.disabled=false;b.textContent=prev;if(out){n.body=out;n.u=Date.now();save();renderNotes()}else toast('Could not reach Groq to format note.')}
+ else if(b.dataset.npin){n.pin=!n.pin;save();renderNotes()}
+ else if(b.dataset.ncopy){try{await navigator.clipboard.writeText((n.title?n.title+'\n':'')+n.body);b.textContent='Copied'}catch{b.textContent='Select & copy'}setTimeout(()=>b.textContent='Copy',1400)}
+ else if(b.dataset.ndel){st.notes=st.notes.filter(x=>String(x.id)!==id);save();renderNotes()}});
+
+/* ---------- meeting notetaker ---------- */
+const MEET_CHUNK=15;
+let meet=null,meetBusy=false;
+function fmtClock(ms){const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;const p=n=>String(n).padStart(2,'0');return h?p(h)+':'+p(m)+':'+p(x):p(m)+':'+p(x)}
+function meetSay(t){const e=$('#meetStat');if(e)e.textContent=t}
+function meetBtnUI(){const b=$('#meetBtn');if(!b)return;b.classList.toggle('rec',!!meet);b.classList.toggle('busy',meetBusy&&!meet);$('#meetBtnLbl').textContent=meet?'Stop meeting':meetBusy?'Saving…':'Start meeting'}
+function captureSource(stream,ctx,onLevel){const src=ctx.createMediaStreamSource(stream),sp=ctx.createScriptProcessor(2048,1,1),o={buf:[],n:0,src,sp};
+ sp.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);o.buf.push(new Float32Array(d));o.n+=d.length;
+  if(onLevel){let pk=0;for(let i=0;i<d.length;i+=4)pk=Math.max(pk,Math.abs(d[i]));onLevel(Math.min(1,Math.sqrt(pk)*1.5))}};
+ src.connect(sp);sp.connect(ctx.destination);return o}
+function takeSamples(cap,n){if(!cap||n<=0||cap.n<n)return null;const out=new Float32Array(n);let off=0;
+ while(off<n){const c=cap.buf[0],need=n-off;if(c.length<=need){out.set(c,off);off+=c.length;cap.buf.shift()}else{out.set(c.subarray(0,need),off);cap.buf[0]=c.subarray(need);off=n}}
+ cap.n-=n;return out}
+function mixWav(m,s,rate){const len=Math.max(m?m.length:0,s?s.length:0),mix=new Float32Array(len);
+ for(let i=0;i<len;i++){let v=(m?m[i]||0:0)+(s?s[i]||0:0);mix[i]=v>1?1:v<-1?-1:v}
+ return toWav([mix],rate)}
+function rmsOf(a){if(!a||!a.length)return 0;let s=0;for(let i=0;i<a.length;i+=3)s+=a[i]*a[i];return Math.sqrt(s/(a.length/3))}
+async function transcribeSeg(wav){const c=st.cfg;
+ if(c.engine!=='groq'){const t=(await transcribe(wav)||'').trim();return t?[{start:0,text:t}]:[]}
+ let f=wav.path;if(!f){f=dir+'/rec.wav';await D.fs.writeFile(f,wav.bytes)}
+ try{const hint=st.dict.map(d=>d.to).join(', ').replace(/[^\w ,.\-]/g,'').slice(0,400);
+  const lang=c.lang!=='auto'?` -F "language=${c.lang}"`:'';
+  const cmd=`curl -s -S -X POST https://api.groq.com/openai/v1/audio/transcriptions -H "Authorization: Bearer ${c.groqKey}" -F "model=whisper-large-v3-turbo" -F "response_format=verbose_json" -F "timestamp_granularities[]=segment"${lang} -F "prompt=${hint}" -F "file=@${wp(f)}"`;
+  const r=await D.childProcess.exec(cmd,{timeout:60000});const out=r.stdout.trim();
+  if(r.code!==0||out.startsWith('{"error"'))throw new Error((out||r.stderr).slice(0,200)||'Groq request failed');
+  const j=JSON.parse(out);
+  if(Array.isArray(j.segments)&&j.segments.length)return j.segments.map(s=>({start:+s.start||0,text:(s.text||'').trim()})).filter(s=>s.text);
+  if(j.text&&j.text.trim())return[{start:0,text:j.text.trim()}];
+  throw new Error('empty verbose reply')}
+ catch(e){log('timestamped transcription unavailable, using plain text: '+e.message);const t=(await transcribe(wav)||'').trim();return t?[{start:0,text:t}]:[]}}
+function enqueueSegment(mtg,m,s,rate,offSec){mtg.chunks++;const idx=mtg.chunks,off=offSec||0;
+ mtg.queue=mtg.queue.then(async()=>{const segs=[];
+  for(const [who,arr] of [['You',m],['Speaker 1',s]]){
+   if(!arr||arr.length/rate<.4||rmsOf(arr)<0.0035)continue;
+   const wav=toWav([arr],rate);
+   try{let ss;try{ss=await transcribeSeg(wav)}catch(e1){log('meeting chunk '+idx+' '+who+' retry: '+e1.message);await new Promise(r=>setTimeout(r,800));ss=await transcribeSeg(wav)}
+    if(st.cfg.engine==='groq'){(st.use=st.use||[]).push({t:Date.now(),secs:wav.secs});st.use.sort((a,b)=>a.t-b.t);save()}
+    for(const g of ss)segs.push({t:off+(g.start||0),who,text:g.text})}
+   catch(e){log('meeting chunk '+idx+' '+who+' failed: '+e.message)}}
+  if(!segs.length)return;
+  segs.sort((a,b)=>a.t-b.t);
+  const lines=[];for(const g of segs){const last=lines[lines.length-1];if(last&&last.who===g.who)last.text+=' '+g.text;else lines.push({who:g.who,text:g.text})}
+  for(const L of lines)mtg.parts.push(L.who+': '+L.text.trim());
+  if(meet===mtg){const lv=$('#meetLive');lv.textContent=mtg.parts.join('\n');lv.scrollTop=lv.scrollHeight}})}
+function flushMeetChunk(){if(!meet)return;const need=Math.round(meet.ctx.sampleRate*MEET_CHUNK);
+ if(meet.micCap.n<need&&(!meet.sysCap||meet.sysCap.n<need))return;
+ const m=takeSamples(meet.micCap,Math.min(need,meet.micCap.n)),s=meet.sysCap?takeSamples(meet.sysCap,Math.min(need,meet.sysCap.n)):null;
+ if(m||s){enqueueSegment(meet,m,s,meet.ctx.sampleRate,meet.offSec||0);meet.offSec=(meet.offSec||0)+MEET_CHUNK}}
+async function startMeeting(){if(meet){stopMeeting();return}
+ if(phase!=='idle'){toast('Finish the current dictation first.');return}
+ if(!full){toast('Meetings need the desktop app. Install Voxa as an app first.');return}
+ if(!engineOk){$('[data-v=settings]').click();toast('Finish engine setup first.');return}
+ meetSay('Starting meeting…');
+ let micStream,sysStream=null,sysNote='';
+ try{let deviceId;if(st.cfg.mic){try{const d=(await navigator.mediaDevices.enumerateDevices()).find(x=>x.kind==='audioinput'&&x.label===st.cfg.mic);if(d)deviceId={exact:d.deviceId}}catch{}}
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{deviceId,channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+ catch(e){toast('Microphone unavailable: '+e.message);meetSay('Microphone unavailable: '+e.message);return}
+ try{let wantSys=true;
+  if(isMac()){await macPerms();if(macP.screen!=='granted'){wantSys=false;sysNote='Screen Recording is not allowed yet, so this meeting hears only you. Allow Voxa under System Settings → Privacy & Security → Screen Recording, then start the meeting again to capture everyone';D.mac?.askScreen?.().catch(()=>{})}}
+  if(wantSys){meetSay('Microphone is on — setting up system audio…');
+   const p=navigator.mediaDevices.getDisplayMedia({video:true,audio:true});let abandoned=false;
+   p.then(s=>{if(abandoned)s.getTracks().forEach(t=>t.stop())}).catch(()=>{});
+   const disp=await Promise.race([p,new Promise(r=>setTimeout(()=>r(null),8000))]);
+   if(!disp){abandoned=true;sysNote='system audio did not start, so this meeting hears only you'}
+   else{const at=disp.getAudioTracks();
+    if(at.length){sysStream=new MediaStream(at);disp.getVideoTracks().forEach(t=>t.stop())}
+    else{disp.getTracks().forEach(t=>t.stop());sysNote='no system audio was shared, so this meeting hears only you'}}}}
+ catch(e){sysStream=null;if(!sysNote)sysNote='system audio unavailable ('+(e.message||e)+'), so this meeting hears only you'}
+ const ctx=new AudioContext();
+ const onLvl=v=>{if(D?.overlay)D.overlay.level(v)};
+ const micCap=captureSource(micStream,ctx,onLvl);
+ const sysCap=sysStream?captureSource(sysStream,ctx,onLvl):null;
+ meet={title:$('#meetTitle').value.trim(),t0:Date.now(),ctx,micCap,sysCap,streams:[micStream,...(sysStream?[sysStream]:[])],parts:[],queue:Promise.resolve(),chunks:0,offSec:0,mode:sysCap?'mic+system':'mic',timer:null,tick:null};
+ phase='meet';ui();flag('rec');meetBtnUI();
+ $('#meetClock').textContent='00:00';$('#meetLive').textContent='';
+ meetSay(sysCap?'Recording your mic and the meeting audio. A transcript chunk lands every '+MEET_CHUNK+' seconds.':'Recording mic only — '+sysNote+'. A transcript chunk lands every '+MEET_CHUNK+' seconds.');
+ meet.timer=setInterval(()=>{if(meet)$('#meetClock').textContent=fmtClock(Date.now()-meet.t0)},500);
+ meet.tick=setInterval(flushMeetChunk,1000);
+ log('meeting started ('+meet.mode+')')}
+async function stopMeeting(){const mtg=meet;if(!mtg)return;meet=null;
+ clearInterval(mtg.timer);clearInterval(mtg.tick);
+ const rate=mtg.ctx.sampleRate;
+ const m=mtg.micCap.n>0?takeSamples(mtg.micCap,mtg.micCap.n):null,s=mtg.sysCap&&mtg.sysCap.n>0?takeSamples(mtg.sysCap,mtg.sysCap.n):null;
+ if((m&&m.length/rate>.4)||(s&&s.length/rate>.4))enqueueSegment(mtg,m,s,rate,mtg.offSec||0);
+ for(const c of [mtg.micCap,mtg.sysCap]){if(c){try{c.sp.disconnect();c.src.disconnect()}catch{}}}
+ mtg.streams.forEach(st2=>st2.getTracks().forEach(t=>t.stop()));mtg.ctx.close().catch(()=>{});
+ const dur=Date.now()-mtg.t0;meetBusy=true;phase='busy';ui();meetBtnUI();meetSay('Finishing the transcript…');
+ try{await mtg.queue}catch{}
+ const transcript=mtg.parts.join('\n').trim();
+ if(!transcript||transcript==='[part 1 could not be transcribed]'){meetBusy=false;phase='idle';ui();meetBtnUI();meetSay('Heard nothing to transcribe. Check your mic (and system audio sharing) and try again.');toast('Meeting was empty — nothing heard.');return}
+ meetSay('Labelling the speakers…');
+ const labelled=await relabelSpeakers(transcript);
+ const transcript2=labelled||transcript;
+ meetSay('Writing up the main points, decisions and action items…');setState('Summarizing meeting…');
+ const sum=await summarizeMeeting(transcript2);
+ const rec={id:Date.now(),t:mtg.t0,title:mtg.title||('Meeting — '+when(mtg.t0)),dur,transcript:transcript2,summary:sum,mode:mtg.mode};
+ st.meetings=st.meetings||[];st.meetings.unshift(rec);st.meetings=st.meetings.slice(0,100);save();renderMeetings();
+ meetBusy=false;phase='idle';ui();meetBtnUI();$('#meetTitle').value='';
+ meetSay('Saved. The summary is below — use Copy summary to drop it into your doc, email or chat.');
+ log('meeting saved: '+rec.title+' ('+fmtClock(dur)+', '+words(transcript)+' words)')}
+$('#meetBtn').onclick=()=>{if(meetBusy)return;if(meet)stopMeeting();else startMeeting()};
+const arrS=x=>Array.isArray(x)?x.map(v=>typeof v==='string'?v:(v&&typeof v==='object'?String(v.task||v.text||'').trim():'')).map(v=>v.trim()).filter(Boolean):[];
+function fallbackSummary(text){const sents=(text.match(/[^.!?\n]+[.!?]+|[^.!?\n]+$/g)||[]).map(s=>s.trim()).filter(s=>s.length>12);
+ const kw=/\b(decided|decision|agreed|launch|deadline|ship|send|fix|build|by (mon|tue|wed|thu|fri|sat|sun|tomorrow|friday|monday)|\d{1,2}(:\d{2})?\s*(am|pm)?\b|todo|follow up|action)\b/i;
+ const scored=sents.map((s,i)=>({s,i,sc:(kw.test(s)?3:0)+(s.includes('?')?.5:0)-Math.abs(s.length-140)/300})).sort((a,b)=>b.sc-a.sc);
+ const pick=rx=>sents.filter(s=>rx.test(s)).slice(0,6);
+ return {overview:sents.slice(0,3).join(' ')||text.slice(0,300),points:scored.slice(0,6).sort((a,b)=>a.i-b.i).map(x=>x.s),decisions:pick(/\b(decided|agreed|decision)\b/i),actions:pick(/\b(will|going to|needs? to|todo|follow up|send|ship|fix|build)\b/i).map(task=>({who:'Unassigned',task,due:''})),questions:pick(/\?|\b(risk|blocker|concern|unresolved|open question)\b/i)}}
+async function relabelSpeakers(text){const numbered=text.replace(/^Others:/gm,'Speaker 1:');
+ if(!/^Others:/m.test(text))return numbered;
+ const prompt=`You are labelling speakers in a meeting transcript. Return ONLY the relabelled transcript: one speaker turn per line, formatted "Label: text", with no preamble or explanation.
+Rules:
+- "You:" lines are all the same person (the person recording). Keep the label "You:" for them.
+- "Speaker 1:" lines contain one or more other participants mixed together. Split them into separate speakers wherever a different person starts talking, numbering the others Speaker 1, Speaker 2, Speaker 3... in order of first appearance.
+- Names: if a participant is addressed by name and then responds (for example "John, what do you think?" followed by their reply), label that responder "John:" from then on. Do the same when someone introduces themselves ("I'm Sarah"). Once a speaker is named, always use that name for them instead of their number.
+- Never invent a name. If you cannot tell that two turns are different people, keep them under the same number.
+- Preserve every word exactly as written. Only change labels and split lines where the speaker changes.
+Transcript:
+"""${text}"""`;
+ const out=await ai(prompt,true,8000);
+ if(!out)return numbered;
+ const w0=words(text),w1=words(out);
+ const labelled=out.trim().split('\n').filter(Boolean).length;
+ if(w1<w0*.6||w1>w0*1.4||labelled<2){log('speaker labelling rejected (word count changed), keeping channel labels');return numbered}
+ return out.trim().replace(/^Others:/gm,'Speaker 1:')}
+async function summarizeMeeting(text){const prompt=`You are an expert meeting notetaker. Read this meeting transcript and write concise, faithful notes. Return ONLY valid JSON with exactly these keys: {"overview":"2-3 sentence summary of the meeting's main takeaway","points":["the main points discussed, max 8, merged and de-duplicated"],"decisions":["explicit decisions or agreements only"],"actions":[{"who":"person responsible or Unassigned","task":"what they will do","due":"date/time only if stated, otherwise empty string"}],"questions":["unresolved questions, risks or blockers"]}
+Rules: never invent names, dates, decisions or commitments that were not said. Use "Unassigned" when no owner was named. Keep every action item that was stated. Use plain text inside strings (no markdown). Transcript lines are labelled by speaker: "You:" is you, the person recording; other participants are "Speaker 1:", "Speaker 2:" etc., or their first name once identified in the transcript. For action items, use that label or name as who.
+Transcript:
+"""${text}"""`;
+ const out=await ai(prompt,true);
+ if(out){try{const j=JSON.parse(out.slice(out.indexOf('{'),out.lastIndexOf('}')+1));
+   const sum={overview:String(j.overview||'').trim(),points:arrS(j.points),decisions:arrS(j.decisions),actions:(Array.isArray(j.actions)?j.actions:[]).map(a=>typeof a==='string'?{who:'Unassigned',task:a,due:''}:{who:String(a.who||'Unassigned').trim(),task:String(a.task||'').trim(),due:String(a.due||'').trim()}).filter(a=>a.task),questions:arrS(j.questions)};
+   if(sum.overview||sum.points.length)return sum}
+  catch{return {overview:out.trim(),points:[],decisions:[],actions:[],questions:[]}}}
+ return fallbackSummary(text)}
+function summaryText(m){const s=m.summary,L=[m.title+' — '+when(m.t),''];
+ if(s?.overview)L.push(s.overview,'');
+ if(s?.points?.length)L.push('Main points',...s.points.map(p=>'- '+p),'');
+ if(s?.decisions?.length)L.push('Decisions',...s.decisions.map(p=>'- '+p),'');
+ if(s?.actions?.length)L.push('Action items',...s.actions.map(a=>'- [ ] '+a.task+' — '+a.who+(a.due?' (due '+a.due+')':'')),'');
+ if(s?.questions?.length)L.push('Open questions',...s.questions.map(p=>'- '+p),'');
+ return L.join('\n')}
+function liList(a){return a&&a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}
+function renderMeetings(){st.meetings=st.meetings||[];const q=($('#nq')?.value||'').toLowerCase();
+ const hay=m=>((m.title||'')+' '+(m.transcript||'')+' '+JSON.stringify(m.summary||{})).toLowerCase();
+ const r=st.meetings.filter(m=>!q||hay(m).includes(q));
+ $('#meetList').innerHTML=r.length?r.map(m=>{const s=m.summary;return `<div class="mcard" data-mid="${m.id}"><div class="mcard-head"><input value="${esc(m.title||'')}" data-mtitle="${m.id}" placeholder="Untitled meeting"><span class="mbge">${m.mode==='mic+system'?'Mic + system audio':'Microphone only'}</span></div><div class="mute small">${esc(when(m.t))} · ${fmtClock(m.dur||0)} · ${words(m.transcript||'')} words</div><div class="msum">${s?.overview?'<div><h4>Summary</h4><p>'+esc(s.overview)+'</p></div>':''}${s?.points?.length?'<div><h4>Main points</h4>'+liList(s.points)+'</div>':''}${s?.decisions?.length?'<div><h4>Decisions</h4>'+liList(s.decisions)+'</div>':''}${s?.actions?.length?'<div><h4>Action items</h4><ul>'+s.actions.map(a=>'<li><b>'+esc(a.who)+'</b> — '+esc(a.task)+(a.due?' <span class="mute">(due '+esc(a.due)+')</span>':'')+'</li>').join('')+'</ul></div>':''}${s?.questions?.length?'<div><h4>Open questions</h4>'+liList(s.questions)+'</div>':''}${!s?'<p class="mute small">No summary yet — summarising needs the Groq engine with a key in Settings.</p>':''}<details><summary>Full transcript</summary><p>${esc(m.transcript||'')}</p></details></div><div class="nfoot"><span>${s?.actions?.length?s.actions.length+' action item'+(s.actions.length>1?'s':''):'Meeting notes'}</span><div class="nacts"><button type="button" data-mscopy="${m.id}">Copy summary</button><button type="button" data-mtcopy="${m.id}">Copy transcript</button><button type="button" data-mnote="${m.id}">Save as note</button><button type="button" data-mdel="${m.id}" aria-label="Delete meeting">✕</button></div></div></div>`}).join(''):(q&&st.meetings.length?'<div class="empty">No matching meetings.</div>':'')}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-mscopy],[data-mtcopy],[data-mnote],[data-mdel]');if(!b)return;
+ const id=b.dataset.mscopy||b.dataset.mtcopy||b.dataset.mnote||b.dataset.mdel;
+ const m=(st.meetings||[]).find(x=>String(x.id)===id);if(!m)return;
+ if(b.dataset.mdel){st.meetings=st.meetings.filter(x=>String(x.id)!==id);save();renderMeetings();return}
+ if(b.dataset.mnote){addNote(summaryText(m),m.title);toast('Saved meeting summary as a note.');return}
+ const txt=b.dataset.mscopy?summaryText(m):m.transcript;
+ try{await navigator.clipboard.writeText(txt);const old=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=old,1400)}catch{toast('Select and copy from the card.')}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.mtitle){const m=(st.meetings||[]).find(x=>String(x.id)===t.dataset.mtitle);if(m){m.title=t.value;save()}}});
 document.addEventListener('click',async e=>{const c=e.target.closest('[data-copy]'),d=e.target.closest('[data-del]');
  if(c){const h=st.hist.find(x=>x.t==c.dataset.copy);try{await navigator.clipboard.writeText(h.out);c.textContent='Copied'}catch{c.textContent='Select & copy'}setTimeout(()=>c.textContent='Copy',1400)}
  if(d){st.hist=st.hist.filter(x=>x.t!=d.dataset.del);save();renderRecent();renderHist()}});
@@ -328,17 +580,20 @@ function status(){const c=st.cfg;let ok=false,lbl='';
  else if(c.engine==='groq'){ok=/^[A-Za-z0-9_\-]{20,}$/.test(c.groqKey);lbl=ok?'Groq Whisper':'Add a Groq key'}
  else{ok=!!c.localCmd;lbl='Local Whisper'}
  engineOk=ok;$('#engDot').classList.toggle('on',ok);$('#engLbl').textContent=lbl;
- $('#keyLbl').textContent=watcher?(wReady?'Hold '+st.cfg.holdKeys.map(keyName).join(' + '):'Starting key listener…'):full&&isWin()?'Key listener not running':regKey?'Hotkey '+regKey.replace('CmdOrCtrl',isWin()?'Ctrl':'Cmd'):'';
+ $('#keyLbl').textContent=watcher?(wReady?'Hold '+st.cfg.holdKeys.map(keyName).join(' + '):isMac()&&macP.ax!=='granted'?'Needs Accessibility access':'Starting key listener…'):full&&(isWin()||isMac())?'Key listener not running':regKey?'Hotkey '+regKey.replace('CmdOrCtrl',isWin()?'Ctrl':'Cmd'):'';
  banner()}
 function banner(){const b=$('#banner'),c=st.cfg;let h='';
  if(!D?.fs&&c.engine!=='builtin'){h=`<div class="banner"><p><b>Voxa lives on your desktop.</b> Install it as an app so it can listen from any program and paste where your cursor is. Until then you can try it here with Claude's built-in dictation.</p><button id="bInstall">Install as app</button><button id="bTry" style="background:none;color:inherit">Try it here</button></div>`}
  else if(D?.fs&&!full){h=`<div class="banner"><p><b>One step left.</b> Allow desktop access so Voxa can record, transcribe, and paste into other apps, and use a global hotkey.</p><button id="bPerm">Allow access</button></div>`}
+ else if(full&&isMac()&&(macP.mic!=='granted'||macP.ax!=='granted')){h=`<div class="banner"><p><b>Two quick Mac permissions.</b> ${macP.mic!=='granted'?'<b>Microphone</b> lets Voxa hear you. ':''}${macP.ax!=='granted'?'<b>Accessibility</b> lets Voxa see your talk key in any app and paste at your cursor. Turn Voxa on in the list that opens.':''}</p>${macP.mic!=='granted'?'<button id="bMic">Allow microphone</button>':''}${macP.ax!=='granted'?'<button id="bAx">Open Accessibility</button>':''}</div>`}
  else if(!engineOk&&c.engine==='groq'){h=`<div class="banner"><p><b>Add your free Groq key</b> to turn on fast cloud transcription, or switch to Local Whisper in Settings.</p><button id="bSet">Open Settings</button></div>`}
  b.innerHTML=h;
  $('#bInstall')&&($('#bInstall').onclick=async()=>{const s=await D.install.state().catch(()=>'unavailable');if(s==='installed'&&D.install.open)D.install.open();else if(s==='available')D.install.request().then(r=>{if(r==='unavailable')toast('Install works from the Claude desktop app.')});else toast('Open this page in the Claude desktop app to install it.')});
  $('#bTry')&&($('#bTry').onclick=()=>{c.engine='builtin';save();bindSettings();status()});
  $('#bPerm')&&($('#bPerm').onclick=grant);
- $('#bSet')&&($('#bSet').onclick=()=>$('[data-v=settings]').click())}
+ $('#bSet')&&($('#bSet').onclick=()=>$('[data-v=settings]').click());
+ $('#bMic')&&($('#bMic').onclick=async()=>{await D.mac.askMic().catch(()=>{});await macPerms();startWatcher()});
+ $('#bAx')&&($('#bAx').onclick=()=>D.mac.askAx().catch(()=>{}))}
 function toast(m){log(m);setState(phase==='idle'?'Ready to listen':$('#state').textContent);$('#live').textContent=m}
 function setState(s){$('#state').textContent=s}
 
@@ -348,7 +603,7 @@ function draw(){const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1
  const n=Math.max(16,Math.floor(W/7));let data=null;if(an){data=new Uint8Array(an.fftSize);an.getByteTimeDomainData(data)}
  for(let i=0;i<n;i++){let v=.04;if(data){let s=0;const a=Math.floor(i*data.length/n),z=Math.floor((i+1)*data.length/n);for(let j=a;j<z;j++)s=Math.max(s,Math.abs(data[j]-128)/128);v=Math.max(.04,Math.min(1,s*2.4))}
   else if(phase==='rec'){v=.12+.35*Math.abs(Math.sin(Date.now()/180+i*.6))}else if(phase==='busy'){v=.08+.1*Math.abs(Math.sin(Date.now()/300-i*.3))}
-  const h=v*H;g.fillStyle=phase==='rec'?'#ff2e93':phase==='busy'?'#ff8cc6':'#5a3d4d';g.fillRect(i*7,(H-h)/2,4,h)}
+  const h=v*H;g.fillStyle=phase==='rec'?'#ff7a1a':phase==='busy'?'#ffb066':'#5a4636';g.fillRect(i*7,(H-h)/2,4,h)}
  if(phase!=='idle')raf=requestAnimationFrame(draw)}
 new ResizeObserver(()=>{if(phase==='idle')draw()}).observe(cv);
 
@@ -529,20 +784,20 @@ $f.Round()
 $n=9;$script:lv=New-Object 'float[]' $n;$script:t=0;$script:mode='idle'
 $f.Add_Paint({ param($s,$e)
  $g=$e.Graphics;$g.SmoothingMode='AntiAlias'
- $yb=New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,46,147))
+ $yb=New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,122,26))
  $g.FillEllipse($yb,12,8,26,26)
  $dp=New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(17,17,16),2.6);$dp.StartCap='Round';$dp.EndCap='Round'
  $hs=@(4,8,11,7,3)
  for($i=0;$i -lt 5;$i++){ $x=18+$i*3.5;$g.DrawLine($dp,$x,21-$hs[$i],$x,21+$hs[$i]) }
  $yb.Dispose();$dp.Dispose()
- $col=if($script:mode -eq 'rec'){[System.Drawing.Color]::FromArgb(255,46,147)}else{[System.Drawing.Color]::FromArgb(150,150,145)}
+ $col=if($script:mode -eq 'rec'){[System.Drawing.Color]::FromArgb(255,122,26)}else{[System.Drawing.Color]::FromArgb(150,150,145)}
  $pen=New-Object System.Drawing.Pen($col,5);$pen.StartCap='Round';$pen.EndCap='Round'
  for($i=0;$i -lt $n;$i++){ $h=2+$script:lv[$i]*22;$x=58+$i*10;$g.DrawLine($pen,$x,21-$h,$x,21+$h) }
  $pen.Dispose() })
 $tm=New-Object System.Windows.Forms.Timer;$tm.Interval=33
 $tm.Add_Tick({
  $st='';try{ if([IO.File]::Exists($Flag)){ $st=([IO.File]::ReadAllText($Flag)).Trim() } }catch{}
- if($st -eq 'rec'){
+ if($st -eq 'rec' -or $st -eq 'busy'){
   if($st -eq 'rec' -and $script:mode -ne 'rec'){ [Meter]::Reset() }
   $script:mode=$st;$script:t++
   if($st -eq 'rec'){ $p=[Meter]::Peak(); if($p -lt 0){ $p=0.05+0.12*[math]::Abs([math]::Sin($script:t*0.35)) }; $v=[math]::Min(1.0,[math]::Sqrt($p)*1.5) }
@@ -558,7 +813,7 @@ $tm.Start()
 [System.Windows.Forms.Application]::Run()
 `;
 let overlay=null;
-function flag(v){if(full&&dir&&isWin())D.fs.writeFile(dir+'/state.flag',v,'utf8').catch(()=>{})}
+function flag(v){if(isMac()&&D?.overlay){D.overlay.state(v);return}if(full&&dir&&isWin())D.fs.writeFile(dir+'/state.flag',v,'utf8').catch(()=>{})}
 async function startOverlay(){if(!full||!isWin())return;try{if(overlay){const o=overlay;overlay=null;await o.kill()}}catch{}
  try{await D.fs.writeFile(dir+'/overlay.ps1',OVERLAY_PS,'utf8');await D.fs.writeFile(dir+'/state.flag','idle','utf8');
   const p=D.childProcess.spawn('powershell',['-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',wp(dir+'/overlay.ps1'),'-Flag',wp(dir+'/state.flag')]);overlay=p;
@@ -567,7 +822,7 @@ async function startOverlay(){if(!full||!isWin())return;try{if(overlay){const o=
 const VK={ControlLeft:0xA2,ControlRight:0xA3,AltLeft:0xA4,AltRight:0xA5,ShiftLeft:0xA0,ShiftRight:0xA1,MetaLeft:0x5B,MetaRight:0x5C,Space:0x20,CapsLock:0x14,Tab:9,Enter:13,NumpadEnter:13,Backspace:8,Delete:0x2E,Insert:0x2D,Home:0x24,End:0x23,PageUp:0x21,PageDown:0x22,ArrowLeft:0x25,ArrowUp:0x26,ArrowRight:0x27,ArrowDown:0x28,ScrollLock:0x91,Pause:0x13,NumLock:0x90,ContextMenu:0x5D,Semicolon:0xBA,Equal:0xBB,Comma:0xBC,Minus:0xBD,Period:0xBE,Slash:0xBF,Backquote:0xC0,BracketLeft:0xDB,Backslash:0xDC,BracketRight:0xDD,Quote:0xDE,NumpadMultiply:0x6A,NumpadAdd:0x6B,NumpadSubtract:0x6D,NumpadDecimal:0x6E,NumpadDivide:0x6F};
 function vkOf(c){if(VK[c])return VK[c];let m;if(m=/^F(\d+)$/.exec(c))return 0x6F+ +m[1];if(m=/^Key([A-Z])$/.exec(c))return m[1].charCodeAt(0);if(m=/^Digit(\d)$/.exec(c))return 0x30+ +m[1];if(m=/^Numpad(\d)$/.exec(c))return 0x60+ +m[1];return 0}
 const KN={BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Minus:'-',Equal:'=',Backquote:'`'};
-function keyName(c){const m=/^(Control|Alt|Shift|Meta)(Left|Right)$/.exec(c);if(m)return m[2]+' '+(m[1]==='Meta'?'Win':m[1]==='Control'?'Ctrl':m[1]);return KN[c]||c.replace(/^(Key|Digit)/,'')}
+function keyName(c){const m=/^(Control|Alt|Shift|Meta)(Left|Right)$/.exec(c);if(m)return m[2]+' '+(isMac()?{Meta:'⌘ Command',Alt:'⌥ Option',Control:'⌃ Control',Shift:'⇧ Shift'}[m[1]]:m[1]==='Meta'?'Win':m[1]==='Control'?'Ctrl':m[1]);return KN[c]||c.replace(/^(Key|Digit)/,'')}
 function showKey(){const b=$('#keyCap');if(b)b.textContent=st.cfg.holdKeys.map(keyName).join(' + ')}
 const isModCode=c=>/^(Control|Alt|Shift|Meta)(Left|Right)$/.test(c);
 $('#keyCap').onclick=()=>{const w=watcher;watcher=null;wReady=false;try{w&&w.kill()}catch{}
@@ -580,7 +835,34 @@ $('#keyCap').onclick=()=>{const w=watcher;watcher=null;wReady=false;try{w&&w.kil
  const onU=e=>{e.preventDefault();e.stopPropagation();if(down.size&&[...down].every(isModCode))end(true)};
  addEventListener('keydown',onD,true);addEventListener('keyup',onU,true)};
 let watcher=null,holdSkip=false,wReady=false,wErr='';
-async function startWatcher(){if(!full||!isWin())return;try{if(watcher)await watcher.kill()}catch{}watcher=null;
+let holdBound=false,macRec=null;
+async function startMacWatcher(){try{if(watcher)await watcher.kill()}catch{}watcher=null;wReady=false;if(!D?.hold)return;
+ if(!holdBound){holdBound=true;D.hold.on(onMacHold);navigator.mediaDevices?.addEventListener('devicechange',listMics)}
+ listMics();watcher={kill:()=>D.hold.stop()};
+ const r=await D.hold.start(st.cfg.holdKeys,st.cfg.hands!==false).catch(e=>({ok:false,err:e.message}));
+ if(!r.ok){if(r.err==='accessibility')log('waiting for Accessibility access');else{watcher=null;toast('Key listener failed: '+r.err)}await macPerms()}
+ status()}
+function onMacHold(ev){
+ if(ev==='ready'){wReady=true;log('key listener ready');macPerms();return}
+ if(ev.startsWith('err')){log(ev);return}
+ if(ev==='DOWN'){log('key down');if(phase!=='idle'){holdSkip=true;return}if(!engineOk){holdSkip=true;toast('Finish engine setup first.');return}
+  holdSkip=false;phase='rec';t0=performance.now();ui();macRec=micStart().catch(e=>{toast('Microphone unavailable: '+e.message);return null});return}
+ if(ev==='LOCKED'){log('hands-free on');$('#live').textContent='Hands-free on. Tap your talk key to finish.';return}
+ if(ev==='CANCEL'){if(holdSkip){holdSkip=false;return}log('cancelled: another key was pressed');macDrop();return}
+ if(ev==='UP'){log('key released');if(holdSkip||phase!=='rec'){holdSkip=false;return}macUp()}}
+function macDrop(){const p=macRec;macRec=null;phase='idle';ui();p&&p.then(r=>r&&r.stop()).catch(()=>{})}
+async function macUp(){if(performance.now()-t0<400)return macDrop();
+ const p=macRec;macRec=null;phase='busy';ui();const t1=performance.now();
+ try{const r=await p;if(!r){phase='idle';ui();return}const w=await r.stop();log('recorded '+w.secs.toFixed(1)+'s');
+  if(w.secs<.4){phase='idle';ui();return}
+  setState('Transcribing…');const raw=await transcribe(w);log('heard in '+Math.round(performance.now()-t1)+' ms: '+raw);
+  if(!raw){phase='idle';ui();toast('Heard nothing. Check your microphone.');return}
+  await finish(raw,w.secs,t1)}
+ catch(e){console.error(e);phase='idle';ui();toast('Something went wrong: '+(e.message||e))}}
+async function listMics(){try{const ds=await navigator.mediaDevices.enumerateDevices();mics=[...new Set(ds.filter(d=>d.kind==='audioinput'&&d.deviceId!=='default'&&d.label).map(d=>d.label))];renderMics()}catch{}}
+async function macPerms(){if(!isMac()||!D?.mac)return;try{macP=await D.mac.perms()}catch{}
+ const el=$('#perms');if(el)el.innerHTML=`<span>Microphone: ${esc(macP.mic)}</span><span>Accessibility: ${esc(macP.ax)}</span><span>Screen recording: ${esc(macP.screen||'?')}</span>`;status()}
+async function startWatcher(){if(!full)return;if(isMac())return startMacWatcher();if(!isWin())return;try{if(watcher)await watcher.kill()}catch{}watcher=null;
  const vks=st.cfg.holdKeys.map(vkOf).filter(Boolean);if(!vks.length)return;
  try{await D.fs.writeFile(dir+'/hold.ps1',HOLD_PS,'utf8')}catch(e){return log('cannot write hold.ps1: '+e.message)}
  const out=wp(dir+'/hold.wav'),p=D.childProcess.spawn('powershell',['-NoProfile','-ExecutionPolicy','Bypass','-File',wp(dir+'/hold.ps1'),'-Keys',vks.join(','),'-Out',out,'-Flag',wp(dir+'/state.flag'),'-Mic',st.cfg.mic||'default','-Lock',st.cfg.hands===false?'0':'1']);watcher=p;micsTmp=[];wReady=false;wErr='';let buf='';
@@ -610,11 +892,14 @@ async function nativeMic(){const sp=dir+'/rec.ps1',out=wp(dir+'/native.wav');awa
  if(!seen.includes('recording'))throw new Error(err.slice(0,160)||'Windows recorder did not start');
  return {stop:async()=>{await p.stdin.write('\n');await Promise.race([done,bad]);const bytes=await D.fs.readFile(out);return {bytes,secs:Math.max(0,(bytes.length-44)/32000)}}}}
 async function micStart(){try{return await webMic()}catch(e){if(isWin()&&full){return await nativeMic()}throw e}}
-async function webMic(){const s=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
- const ac=new AudioContext();const src=ac.createMediaStreamSource(s);const sp=ac.createScriptProcessor(4096,1,1);const buf=[];
- sp.onaudioprocess=e=>buf.push(new Float32Array(e.inputBuffer.getChannelData(0)));
- an=ac.createAnalyser();an.fftSize=1024;src.connect(an);src.connect(sp);sp.connect(ac.destination);
- return {stop:async()=>{s.getTracks().forEach(t=>t.stop());sp.disconnect();src.disconnect();const r=ac.sampleRate;await ac.close();an=null;return toWav(buf,r)}}}
+async function webMic(){let deviceId;
+ if(st.cfg.mic){try{const d=(await navigator.mediaDevices.enumerateDevices()).find(x=>x.kind==='audioinput'&&x.label===st.cfg.mic);if(d)deviceId={exact:d.deviceId}}catch{}}
+ const s=await navigator.mediaDevices.getUserMedia({audio:{deviceId,channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ const ac=new AudioContext();const src=ac.createMediaStreamSource(s);const sp=ac.createScriptProcessor(2048,1,1);const buf=[];
+ sp.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);buf.push(new Float32Array(d));
+  if(D?.overlay){let pk=0;for(let i=0;i<d.length;i+=4)pk=Math.max(pk,Math.abs(d[i]));D.overlay.level(Math.min(1,Math.sqrt(pk)*1.5))}};
+ const my=ac.createAnalyser();my.fftSize=1024;an=my;src.connect(my);src.connect(sp);sp.connect(ac.destination);
+ return {stop:async()=>{s.getTracks().forEach(t=>t.stop());sp.disconnect();src.disconnect();const r=ac.sampleRate;await ac.close();if(an===my)an=null;return toWav(buf,r)}}}
 function toWav(chunks,rate){const len=chunks.reduce((a,c)=>a+c.length,0),all=new Float32Array(len);let o=0;for(const c of chunks){all.set(c,o);o+=c.length}
  const ratio=rate/16000,n=Math.floor(len/ratio),pcm=new Int16Array(n);
  for(let i=0;i<n;i++){const a=Math.floor(i*ratio),z=Math.min(len,Math.floor((i+1)*ratio));let s=0;for(let j=a;j<z;j++)s+=all[j];s/=Math.max(1,z-a);pcm[i]=Math.max(-1,Math.min(1,s))*0x7fff}
@@ -635,6 +920,7 @@ async function transcribe(wav){const c=st.cfg;let f=wav.path;if(!f){f=dir+'/rec.
 /* ---------- start / stop ---------- */
 async function toggle(fromClick){if(phase==='busy')return;if(phase==='rec')return stop();return start(fromClick)}
 async function start(fromClick){const c=st.cfg;
+ if(phase==='meet'){toast('A meeting is recording — stop it from the Notes tab first.');return}
  if(c.engine==='builtin'){if(!dict){toast('Built-in dictation only works inside Claude. Pick another engine in Settings.');return}
   finals='';liveTxt='';const p=dict.start();phase='rec';ui();p.catch(e=>{phase='idle';ui();toast(e?.code==='not_granted'||/not_granted/.test(e)?'Microphone access was declined.':'Could not start dictation.')});return}
  if(!engineOk){$('[data-v=settings]').click();toast('Finish engine setup first.');return}
@@ -653,16 +939,17 @@ function applyDict(s){for(const d of st.dict){if(!d.from)continue;s=s.replace(ne
 function applySnips(s){for(const n of st.snips){if(!n.trigger)continue;const re=new RegExp('\\b'+n.trigger.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b[.!]?','gi');s=s.replace(re,n.text)}return s}
 function basic(s){s=s.replace(FILL,'').replace(/\s+([,.!?])/g,'$1').replace(/\s{2,}/g,' ').trim();if(!s)return s;s=s[0].toUpperCase()+s.slice(1);if(!/[.!?]$/.test(s))s+='.';return s}
 const fails={};
-async function groqChat(prompt,big){const c=st.cfg,model=big?'openai/gpt-oss-120b':'openai/gpt-oss-20b';
+async function groqChat(prompt,big,maxTok){const c=st.cfg,model=big?'openai/gpt-oss-120b':'openai/gpt-oss-20b';
  if(c.engine!=='groq'||!full||!/^[A-Za-z0-9_\-]{20,}$/.test(c.groqKey)||(fails[model]||0)>=2)return null;
- const f=dir+'/chat.json';await D.fs.writeFile(f,JSON.stringify({model,temperature:0.2,reasoning_effort:'low',max_completion_tokens:2000,messages:[{role:'user',content:prompt}]}),'utf8');
+ const f=dir+'/chat.json';await D.fs.writeFile(f,JSON.stringify({model,temperature:0.2,reasoning_effort:'low',max_completion_tokens:maxTok||2000,messages:[{role:'user',content:prompt}]}),'utf8');
  const r=await D.childProcess.exec(`curl -s -S -X POST https://api.groq.com/openai/v1/chat/completions -H "Authorization: Bearer ${c.groqKey}" -H "Content-Type: application/json" --data-binary "@${wp(f)}"`,{timeout:25000});
  let j;try{j=JSON.parse(r.stdout)}catch{fails[model]=(fails[model]||0)+1;throw new Error('bad reply from Groq')}
  const t=j.choices?.[0]?.message?.content;if(!t){fails[model]=(fails[model]||0)+1;throw new Error(j.error?.message||'empty reply')}
  return t.trim()}
-async function ai(prompt,big){try{const t=await groqChat(prompt,big);if(t)return t}catch(e){log('fast cleanup failed: '+e.message)}
+async function ai(prompt,big,maxTok){try{const t=await groqChat(prompt,big,maxTok);if(t)return t}catch(e){log('fast cleanup failed: '+e.message)}
  if(!sample)return null;try{const r=await sample(prompt,{modelTier:'quick'});return r.text.trim()}catch(e){if(e?.code==='not_granted')sample=null;console.warn(e);return null}}
 async function grabSelection(){if(!full)return '';try{let cmd;
+ if(isMac()&&D.mac)return (await D.mac.copySelection()).trim();
  if(isWin())cmd=`powershell -NoProfile -STA -Command "Set-Clipboard -Value ' ';Add-Type -AssemblyName System.Windows.Forms;[System.Windows.Forms.SendKeys]::SendWait('^c');Start-Sleep -Milliseconds 180;Get-Clipboard -Raw"`;
  else if(plat==='darwin')cmd=`printf ' ' | pbcopy; osascript -e 'tell application "System Events" to keystroke "c" using command down'; sleep 0.2; pbpaste`;
  else cmd=`xdotool key ctrl+c; sleep 0.2; xclip -o -selection clipboard`;
@@ -685,9 +972,13 @@ async function finish(raw,secs,t1){const c=st.cfg;let out;const tf=performance.n
    out=await ai(`${instr}\nSpell these terms exactly: ${terms||'(none)'}.\nKeep any URLs or snippet text exactly as written. ${SMART}\nReturn ONLY the final text with no preamble, quotes or explanation.\nDictated text:\n"""${s}"""`,c.mode==='email'||c.mode==='custom');
    if(out==null)out=basic(s);out=applyDict(out)}out=fixTokens(out)+trail}
  const h={t:Date.now(),raw,out,words:words(out),rw:words(raw),secs,mode:c.mode};st.hist.unshift(h);st.hist=st.hist.slice(0,500);if(c.engine==='groq'){(st.use=st.use||[]).push({t:h.t,secs});st.use.sort((a,b)=>a.t-b.t)}save();renderRecent();
- if(c.autoPaste&&full){setState('Pasting…');const tp=performance.now();const ok=await paste(out);if(ok&&enter&&watcher){try{await watcher.stdin.write('K:enter\n')}catch{}}log('cleanup '+Math.round(tp-tf)+' ms, paste '+Math.round(performance.now()-tp)+' ms'+(t1?', total '+Math.round(performance.now()-t1)+' ms':''));if(c.notify&&ok)D.notification?.show({body:'Pasted '+h.words+' words'}).catch(()=>{})}
+ const nt=noteTarget;noteTarget=null;
+ if(nt){if(nt==='new'){addNote(out)}else{const n=(st.notes||[]).find(x=>x.id===nt);if(n){n.body=(n.body?n.body+'\n':'')+out;n.u=Date.now();save();renderNotes()}else addNote(out)}$('#noteStat').textContent='Saved to Notes.';phase='idle';ui();$('#live').textContent=out;return}
+ if(c.autoPaste&&full){setState('Pasting…');const tp=performance.now();const ok=await paste(out,enter);if(ok&&enter&&watcher&&isWin()){try{await watcher.stdin.write('K:enter\n')}catch{}}log('cleanup '+Math.round(tp-tf)+' ms, paste '+Math.round(performance.now()-tp)+' ms'+(t1?', total '+Math.round(performance.now()-t1)+' ms':''));if(c.notify&&ok)D.notification?.show({body:'Pasted '+h.words+' words'}).catch(()=>{})}
  phase='idle';ui();$('#live').textContent=out}
-async function paste(text){if(isWin()){try{const f=dir+'/out.txt';await D.fs.writeFile(f,text,'utf8');
+async function paste(text,enter){if(isMac()&&D?.mac){try{const r=await D.mac.paste(text,!!enter);if(!r.ok)throw new Error(r.err);log('pasted '+text.length+' chars');return true}
+ catch(e){toast('Copied to history, but paste failed: '+String(e.message||e).slice(0,160));return false}}
+ if(isWin()){try{const f=dir+'/out.txt';await D.fs.writeFile(f,text,'utf8');
  if(watcher){const res=new Promise(r=>{pendingPaste=r;setTimeout(()=>r('timeout'),4000)});await watcher.stdin.write('P:'+wp(f)+'\n');const l=await res;pendingPaste=null;if(l==='pasted'){log('pasted '+text.length+' chars');return true}log('fast paste failed ('+l+'), using fallback')}
  await D.fs.writeFile(dir+'/paste.ps1',PASTE_PS,'utf8');
  const r=await D.childProcess.exec(`powershell -NoProfile -STA -ExecutionPolicy Bypass -File "${wp(dir+'/paste.ps1')}" -F "${wp(f)}"`,{timeout:15000});
@@ -700,15 +991,17 @@ async function pasteOld(text){try{const f=dir+'/out.txt';await D.fs.writeFile(f,
  const r=await D.childProcess.exec(cmd,{timeout:10000});if(r.code!==0)throw new Error(r.stderr||'paste failed');return true}
  catch(e){toast('Copied to history, but paste failed: '+(e.message||e).slice(0,140));return false}}
 function ui(){const t=$('#talk');t.classList.toggle('rec',phase==='rec');t.classList.toggle('busy',phase==='busy');t.setAttribute('aria-label',phase==='rec'?'Stop dictation':'Start dictation');
- setState(phase==='rec'?'Listening…':phase==='busy'?'Working…':'Ready to listen');if(phase==='rec')$('#live').textContent=st.cfg.engine==='builtin'?'…':'Keep holding while you talk. Let go to paste.';
- cancelAnimationFrame(raf);draw();setTray();flag(phase==='rec'?'rec':phase==='busy'?'busy':'idle')}
+ meetBtnUI();
+ const nr=$('#noteRec');if(nr){nr.classList.toggle('rec',phase==='rec'&&!!noteTarget);nr.classList.toggle('busy',phase==='busy'&&!!noteTarget);$('#noteRecLbl').textContent=phase==='rec'&&noteTarget?'Stop & save':phase==='busy'&&noteTarget?'Saving…':'Dictate note';if(phase==='rec'&&noteTarget)$('#noteStat').textContent='Listening… click Stop & save when done.';else if(phase==='busy'&&noteTarget)$('#noteStat').textContent='Transcribing note…'}
+ setState(phase==='meet'?'Meeting…':phase==='rec'?'Listening…':phase==='busy'?'Working…':'Ready to listen');if(phase==='rec')$('#live').textContent=st.cfg.engine==='builtin'?'…':'Keep holding while you talk. Let go to paste.';
+ cancelAnimationFrame(raf);draw();setTray();flag(phase==='rec'||phase==='meet'?'rec':phase==='busy'?'busy':'idle')}
 $('#talk').onclick=()=>toggle(true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&phase==='rec'&&rec){rec.stop();rec=null;phase='idle';ui();toast('Cancelled.')}});
 
 /* ---------- desktop wiring ---------- */
 function icon(size,tray){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d'),s=size/256;
  if(tray){g.fillStyle='#000';g.beginPath();g.roundRect(96*s,40*s,64*s,120*s,32*s);g.fill();g.lineWidth=18*s;g.strokeStyle='#000';g.beginPath();g.arc(128*s,128*s,72*s,.15*Math.PI,.85*Math.PI);g.stroke();g.fillRect(119*s,196*s,18*s,40*s);return c.toDataURL('image/png')}
- g.fillStyle='#0b0a0b';g.beginPath();g.roundRect(0,0,256,256,56);g.fill();g.fillStyle='#ff2e93';g.beginPath();g.arc(128,128,78,0,7);g.fill();
+ g.fillStyle='#0b0a0b';g.beginPath();g.roundRect(0,0,256,256,56);g.fill();g.fillStyle='#ff7a1a';g.beginPath();g.arc(128,128,78,0,7);g.fill();
  g.fillStyle='#111110';[[-36,26],[-18,48],[0,64],[18,44],[36,22]].forEach(([x,h])=>{g.beginPath();g.roundRect(128+x-6,128-h/2,12,h,6);g.fill()});return c.toDataURL('image/png')}
 async function setTray(){if(!D?.tray)return;try{if((await D.permissions.state('menu-bar'))!=='granted')return;
  await D.tray.set({icon:icon(64,true),title:phase==='rec'?'● Rec':'',toolTip:phase==='rec'?'Listening — press your hotkey to finish':'Voxa · '+(MODES.find(m=>m.id===st.cfg.mode)?.n||''),
@@ -721,8 +1014,15 @@ async function perms(){if(!D?.permissions){$('#perms').innerHTML='<span>Desktop 
  $('#perms').innerHTML=['full-access'].map(k=>`<span>${esc(k.replace('-',' '))}: ${esc(p[k]||'?')}</span>`).join('')}
 async function grant(){try{await D.permissions.request(['full-access'])}catch(e){toast('Permission request failed: '+e.message)}await boot2()}
 async function boot2(){try{plat=await D.os.platform()}catch{}await perms();
- if(!full&&D?.permissions){try{await D.permissions.request(['full-access']);await perms()}catch(e){log('permission prompt: '+e.message)}}if(full){try{home=(await D.os.homedir()).replace(/\\/g,'/');dir=home+'/.voxa';await D.fs.mkdir(dir,{recursive:true});$('#dirLbl').textContent='Data folder: '+dir;await load();bindSettings();renderChips();renderRows();renderRecent()}catch(e){console.error(e)}}
- await startWatcher();startOverlay();showKey();setTray();status()}
+ if(!full&&D?.permissions){try{await D.permissions.request(['full-access']);await perms()}catch(e){log('permission prompt: '+e.message)}}if(full){try{home=(await D.os.homedir()).replace(/\\/g,'/');dir=home+'/.voxa';await D.fs.mkdir(dir,{recursive:true});$('#dirLbl').textContent='Data folder: '+dir;await load();macSetup();bindSettings();renderChips();renderRows();renderRecent();renderNotes();renderMeetings()}catch(e){console.error(e)}}
+ await macPerms();await startWatcher();startOverlay();showKey();setTray();status()}
+function macSetup(){if(!isMac())return;const c=st.cfg;
+ if(!c.macInit){c.macInit=true;if(c.holdKeys.join()==='ControlLeft,AltLeft')c.holdKeys=['AltRight'];c.localCmd=c.localCmd.replace('%USERPROFILE%\\whisper\\','$HOME/whisper/');save()}
+ $('#keyCap').parentElement.querySelector('small').textContent='Click the box, then press and hold the key you want and let go. Right ⌥ Option works great. Stick to modifier keys (Option, Command, Control, Shift): on a Mac, a normal key like F9 still types while you hold it.';
+ $('#permBtn').textContent='Allow microphone';$('#manageBtn').textContent='Open Accessibility settings';
+ $('#permBtn').onclick=async()=>{await D.mac.askMic().catch(()=>{});await macPerms();startWatcher()};
+ $('#manageBtn').onclick=()=>D.mac.askAx().catch(()=>{})}
+addEventListener('focus',()=>{if(isMac())macPerms()});
 $('#permBtn').onclick=()=>D?.permissions?grant():toast('Install the desktop app first.');
 $('#manageBtn').onclick=()=>D?.permissions?D.permissions.manage().then(boot2).catch(e=>toast(e.message)):toast('Install the desktop app first.');
 $('#openDir').onclick=()=>full?D.shell.openPath(dir).catch(e=>toast(e.message)):toast('Needs desktop access.');
