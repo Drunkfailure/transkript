@@ -112,6 +112,23 @@ ipcMain.handle('spawn', (e, cmd, args) => {
 ipcMain.handle('proc.write', (_, id, d) => { const p = procs.get(id); if (p && p.stdin.writable) p.stdin.write(d); return true; });
 ipcMain.handle('proc.kill', (_, id) => { const p = procs.get(id); if (p) { try { p.kill(); } catch {} } return true; });
 
+/* ---------- Leftover pre-rename install ---------- */
+function oldAppPath() {
+  const cands = MAC
+    ? ['/Applications/Voxa.app', path.join(os.homedir(), 'Applications', 'Voxa.app')]
+    : [path.join(process.env.LOCALAPPDATA || '', 'Programs', 'voxa')];
+  return cands.find(p => p && fs.existsSync(p)) || '';
+}
+ipcMain.handle('app.oldInstall', () => oldAppPath());
+ipcMain.handle('app.removeOldInstall', async () => {
+  const p = oldAppPath();
+  if (!p) return true;
+  try { cp.execFileSync(MAC ? 'pkill' : 'taskkill', MAC ? ['-f', p] : ['/F', '/IM', 'Voxa.exe'], { stdio: 'ignore' }); } catch {}
+  await sleep(800);
+  await shell.trashItem(p);
+  return !fs.existsSync(p);
+});
+
 /* ---------- Launch at login ---------- */
 ipcMain.handle('app.getLoginItem', () => { try { return !!app.getLoginItemSettings().openAtLogin; } catch { return false; } });
 ipcMain.handle('app.setLoginItem', (_, openAtLogin) => { try { app.setLoginItemSettings({ openAtLogin: !!openAtLogin }); return true; } catch { return false; } });

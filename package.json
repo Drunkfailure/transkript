@@ -1,7 +1,7 @@
 {
   "name": "transkript",
   "productName": "Transkript",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Hold a key, speak, release. Clean text pastes at your cursor — plus meeting notetaker.",
   "main": "main.js",
   "author": "Transkript",

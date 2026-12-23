@@ -36,6 +36,8 @@ const desktop = {
   window: { show: () => inv('win.show'), setOptions: noop },
   app: {
     dock: { setIcon: noop },
+    oldInstall: () => inv('app.oldInstall'),
+    removeOldInstall: () => inv('app.removeOldInstall'),
     getLoginItem: () => inv('app.getLoginItem'),
     setLoginItem: on => inv('app.setLoginItem', on)
   },

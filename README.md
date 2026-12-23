@@ -8,9 +8,9 @@ Pick the file for your computer — Mac and Windows builds are in the same relea
 
 | Computer | Download |
 | --- | --- |
-| Mac with Apple Silicon (M1 and newer) | [**Transkript-Mac-arm64.dmg**](https://github.com/Drunkfailure/transkript/releases/download/v1.3.0/Transkript-Mac-arm64.dmg) |
-| Intel Mac | [**Transkript-Mac-x64.dmg**](https://github.com/Drunkfailure/transkript/releases/download/v1.3.0/Transkript-Mac-x64.dmg) |
-| Windows 10 / 11 | [**Transkript-Windows.zip**](https://github.com/Drunkfailure/transkript/releases/download/v1.3.0/Transkript-Windows.zip) (portable) · [**Transkript.Setup.1.3.0.exe**](https://github.com/Drunkfailure/transkript/releases/download/v1.3.0/Transkript.Setup.1.3.0.exe) (installer) |
+| Mac with Apple Silicon (M1 and newer) | [**Transkript-Mac-arm64.dmg**](https://github.com/Drunkfailure/transkript/releases/download/v1.3.1/Transkript-Mac-arm64.dmg) |
+| Intel Mac | [**Transkript-Mac-x64.dmg**](https://github.com/Drunkfailure/transkript/releases/download/v1.3.1/Transkript-Mac-x64.dmg) |
+| Windows 10 / 11 | [**Transkript-Windows.zip**](https://github.com/Drunkfailure/transkript/releases/download/v1.3.1/Transkript-Windows.zip) (portable) · [**Transkript.Setup.1.3.1.exe**](https://github.com/Drunkfailure/transkript/releases/download/v1.3.1/Transkript.Setup.1.3.1.exe) (installer) |
 
 All versions are on the [releases page](https://github.com/Drunkfailure/transkript/releases).
 
@@ -33,7 +33,7 @@ One codebase runs on both platforms. Transkript detects which one you're on and 
 
 ## Setup on Windows (2 minutes)
 
-1. **Run `Transkript.Setup.1.3.0.exe`** (or unzip `Transkript-Windows.zip` and open `Transkript.exe`).
+1. **Run `Transkript.Setup.1.3.1.exe`** (or unzip `Transkript-Windows.zip` and open `Transkript.exe`).
    If Windows shows a blue warning, click **More info → Run anyway** (unsigned build).
 2. **Paste a free Groq key** into Settings. Get one at [console.groq.com/keys](https://console.groq.com/keys).
 3. **Pick your talk key** in Settings, then hold it to talk and release to paste.

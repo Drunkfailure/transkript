@@ -367,7 +367,7 @@ const MODES=[
 const isWin=()=>plat==='win32',isMac=()=>plat==='darwin';
 let D=null,sample=null,dict=null,plat='',home='',dir='',full=false,engineOk=false,regKey='',macP={mic:'granted',ax:'granted',screen:'granted'};
 let st={cfg:{engine:'groq',groqKey:'',localCmd:'whisper-cli -m "%USERPROFILE%\\whisper\\ggml-base.en.bin" -f "{file}" -nt -np',hotkey:'CmdOrCtrl+Shift+Space',holdKeys:['ControlLeft','AltLeft'],mic:'',mode:'clean',autoPaste:true,aiClean:true,autoStyle:true,contextAware:true,sounds:true,autoDetectMeet:true,captureSlides:true,diarize:true,theme:'dark',notify:false,custom:'Write like a confident founder: short sentences, no fluff.',wake:'Transkript',lang:'en',hands:true},hist:[],notes:[],meetings:[],dict:[{from:'claude code',to:'Claude Code'},{from:'n eight n',to:'n8n'},{from:'go high level',to:'GoHighLevel'}],snips:[{trigger:'my booking link',text:'You can grab a time that works for you here: https://cal.com/your-link'}]};
-let phase='idle',t0=0,rec=null,liveTxt='',finals='',noteTarget=null,pendingFront=null,lastWav=null,detectedMeet=null;
+let phase='idle',t0=0,rec=null,liveTxt='',finals='',noteTarget=null,pendingFront=null,lastWav=null,detectedMeet=null,oldInstall='';
 
 function applyTheme(){const t=st.cfg.theme||'dark';
  const eff=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;
@@ -394,11 +394,11 @@ function mapAppToMode(front){if(!front||!front.app)return null;
 /* ---------- storage ---------- */
 let saveT;
 function save(){clearTimeout(saveT);saveT=setTimeout(async()=>{const j=JSON.stringify(st);
- if(full&&dir){try{await D.fs.writeFile(dir+'/voxa-data.json',j,'utf8');return}catch(e){console.error(e)}}
- try{localStorage.setItem('voxa',j)}catch{}},250)}
+ if(full&&dir){try{await D.fs.writeFile(dir+'/transkript-data.json',j,'utf8');return}catch(e){console.error(e)}}
+ try{localStorage.setItem('transkript',j)}catch{}},250)}
 async function load(){let j=null;
- if(full&&dir){try{j=await D.fs.readFile(dir+'/voxa-data.json','utf8')}catch{}}
- if(!j){try{j=localStorage.getItem('voxa')}catch{}}
+ if(full&&dir){try{j=await D.fs.readFile(dir+'/transkript-data.json','utf8')}catch{}}
+ if(!j){try{j=localStorage.getItem('transkript')}catch{}}
  if(j){try{const o=JSON.parse(j);st={...st,...o,cfg:{...st.cfg,...o.cfg}}}catch{}}}
 
 /* ---------- UI ---------- */
@@ -678,10 +678,12 @@ function banner(){const b=$('#banner'),c=st.cfg;let h='';
  else if(D?.fs&&!full){h=`<div class="banner"><p><b>One step left.</b> Allow desktop access so Transkript can record, transcribe, and paste into other apps, and use a global hotkey.</p><button id="bPerm">Allow access</button></div>`}
  else if(full&&isMac()&&(macP.mic!=='granted'||macP.ax!=='granted')){h=`<div class="banner"><p><b>Two quick Mac permissions.</b> ${macP.mic!=='granted'?'<b>Microphone</b> lets Transkript hear you. ':''}${macP.ax!=='granted'?'<b>Accessibility</b> lets Transkript see your talk key in any app and paste at your cursor. Turn Transkript on in the list that opens.':''}</p>${macP.mic!=='granted'?'<button id="bMic">Allow microphone</button>':''}${macP.ax!=='granted'?'<button id="bAx">Open Accessibility</button>':''}</div>`}
  else if(!engineOk&&c.engine==='groq'){h=`<div class="banner"><p><b>Add your free Groq key</b> to turn on fast cloud transcription, or switch to Local Whisper in Settings.</p><button id="bSet">Open Settings</button></div>`}
+ else if(oldInstall){h=`<div class="banner"><p><b>The old Voxa app is still installed.</b> Transkript replaces it, and your data has already moved over. Remove Voxa so you don't open the old version by mistake.</p><button id="bOld">Move Voxa to Trash</button></div>`}
  else if(detectedMeet&&phase==='idle'){h=`<div class="banner"><p><b>Meeting detected (${esc(detectedMeet.app)}).</b> Start recording and summarizing it in Transkript?</p><button id="bMeetGo">Start meeting</button><button id="bMeetNo" style="background:none;color:inherit">Dismiss</button></div>`}
  b.innerHTML=h;
  $('#bMeetGo')&&($('#bMeetGo').onclick=()=>{const m=detectedMeet;detectedMeet=null;banner();$('[data-v=notes]').click();if(m?.title)$('#meetTitle').value=m.title;startMeeting()});
  $('#bMeetNo')&&($('#bMeetNo').onclick=()=>{detectedMeet=null;banner()});
+ $('#bOld')&&($('#bOld').onclick=async()=>{const ok=await D.app.removeOldInstall().catch(()=>false);if(ok){oldInstall='';banner();toast('Old Voxa app moved to the Trash.')}else toast('Could not remove Voxa. Drag it from Applications to the Trash.')});
  $('#bInstall')&&($('#bInstall').onclick=async()=>{const s=await D.install.state().catch(()=>'unavailable');if(s==='installed'&&D.install.open)D.install.open();else if(s==='available')D.install.request().then(r=>{if(r==='unavailable')toast('Install works from the Claude desktop app.')});else toast('Open this page in the Claude desktop app to install it.')});
  $('#bTry')&&($('#bTry').onclick=()=>{c.engine='builtin';save();bindSettings();status()});
  $('#bPerm')&&($('#bPerm').onclick=grant);
@@ -1121,7 +1123,9 @@ async function perms(){if(!D?.permissions){$('#perms').innerHTML='<span>Desktop 
 async function grant(){try{await D.permissions.request(['full-access'])}catch(e){toast('Permission request failed: '+e.message)}await boot2()}
 async function boot2(){try{plat=await D.os.platform()}catch{}await perms();
  if(!full&&D?.permissions){try{await D.permissions.request(['full-access']);await perms()}catch(e){log('permission prompt: '+e.message)}}if(full){try{home=(await D.os.homedir()).replace(/\\/g,'/');dir=home+'/.transkript';await D.fs.mkdir(dir,{recursive:true});
- try{await D.fs.stat(dir+'/voxa-data.json')}catch{try{const old=await D.fs.readFile(home+'/.voxa/voxa-data.json','utf8');if(old)await D.fs.writeFile(dir+'/voxa-data.json',old,'utf8')}catch{}}
+ try{await D.fs.stat(dir+'/transkript-data.json')}catch{
+  for(const old of [dir+'/voxa-data.json',home+'/.voxa/voxa-data.json']){try{const j=await D.fs.readFile(old,'utf8');if(j){await D.fs.writeFile(dir+'/transkript-data.json',j,'utf8');break}}catch{}}}
+ if(D.app?.oldInstall){try{oldInstall=await D.app.oldInstall()}catch{}}
  $('#dirLbl').textContent='Data folder: '+dir;await load();
  if(!st.cfg.renameInit){st.cfg.renameInit=true;if(st.cfg.wake==='Transkript')st.cfg.wake='Transkript';save()}
  macSetup();bindSettings();renderChips();renderRows();renderRecent();renderNotes();renderMeetings();
