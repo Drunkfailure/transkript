@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voxa Dictation</title>
+<title>Transkript Dictation</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,7 +14,16 @@
    COLOUR and TYPE: white, black ink, concrete planes, safety yellow only on the talk key; Space Grotesk.
    LAYOUT: sidebar of sections, console on top of Home, stats ruled in one row, log below. */
 :root{color-scheme:dark;--bg:#0b0a0b;--ink:#f7f3ef;--mute:#a89d94;--plane:#151210;--line:#2e2621;--y:#ff7a1a;--on-y:#1a0d03;--red:#ff4d3d;--card:#181412}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light;--bg:#faf7f4;--ink:#17120e;--mute:#6e6259;--plane:#f2ebe4;--line:#e2d7cc;--y:#e86408;--on-y:#ffffff;--red:#d93829;--card:#ffffff}
+:root[data-theme=light] .nav button[aria-current=true]{background:#fde8d8;color:var(--y)}
+:root[data-theme=light] .console{background:radial-gradient(120% 140% at 0% 0%,#fff0e4 0%,#f7ece2 55%,#f2e6da 100%);border-color:#e8cdb6;color:#17120e}
+:root[data-theme=light] .live{color:#4a3f37}
+:root[data-theme=light] .chip{border-color:#d8c4b2;color:#17120e}
+:root[data-theme=light] .meet{background:radial-gradient(120% 150% at 0% 0%,#fff0e4 0%,#f7ece2 55%,#ffffff 100%);border-color:#e8cdb6}
+:root[data-theme=light] .meet-top input{background:#ffffff;border-color:#d8c4b2}
+:root[data-theme=light] .mlive{background:#faf5f0;border-color:#e2d7cc;color:#2e2621}
+:root[data-theme=light] .mbge{background:#fde8d8;border-color:#f0c4a0}
+:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
 html.mac body{-webkit-font-smoothing:antialiased}
@@ -54,7 +63,7 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
 </style>
 <div class="app">
 <aside class="side">
-  <div class="brand"><i></i>Voxa</div>
+  <div class="brand"><i></i>Transkript</div>
   <nav class="nav" id="nav">
     <button data-v="home" aria-current="true">Home</button>
     <button data-v="notes">Notes</button>
@@ -109,6 +118,7 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
       <div class="wave"><canvas id="wave"></canvas></div>
       <div class="live" id="live">Hold your talk key, speak, let go. Clean text lands wherever your cursor is.</div>
       <div class="chips" id="chips"></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" id="retryBtn" hidden style="min-height:32px;font-size:13px;padding:0 12px">Retry last</button><span class="mute small" id="autoStyleLbl"></span></div>
     </div>
   </div>
   <div class="usage" id="usage">
@@ -138,7 +148,7 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
 @media(max-width:600px){.entry{grid-template-columns:1fr}}
 </style>
 <section class="view" id="v-features">
-  <div class="head"><h1>Features</h1><p class="mute small" style="margin:0">Everything Voxa can do, and how to use it. Hold your talk key to try any of these.</p></div>
+  <div class="head"><h1>Features</h1><p class="mute small" style="margin:0">Everything Transkript can do, and how to use it. Hold your talk key to try any of these.</p></div>
   <style>
   .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:6px}
   .fc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
@@ -150,18 +160,18 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
     <div class="fc"><h3><b>01</b>Hold to talk</h3><p>Hold your talk key, speak, let go. The text pastes wherever your cursor is blinking, in any app.</p><div class="try">Set your key in Settings. Click the box, press a key.</div></div>
     <div class="fc"><h3><b>02</b>Hands-free</h3><p>For long dictation: double-tap the talk key to lock recording on. Tap it once more to stop.</p><div class="try">Tap, tap, talk as long as you want, tap.</div></div>
     <div class="fc"><h3><b>03</b>Auto clean-up</h3><p>Removes ums and false starts, adds punctuation and capital letters.</p><div class="try">"um so like send it tomorrow" becomes "Send it tomorrow."</div></div>
-    <div class="fc"><h3><b>04</b>Backtrack</h3><p>Change your mind mid-sentence. Voxa keeps only the correction.</p><div class="try">"Coffee at 2, actually 3" becomes "Coffee at 3."</div></div>
-    <div class="fc"><h3><b>05</b>Smart lists</h3><p>Say numbers or "first, second" and Voxa writes a numbered list.</p><div class="try">"one eggs two milk three bread" becomes a 3-line list.</div></div>
+    <div class="fc"><h3><b>04</b>Backtrack</h3><p>Change your mind mid-sentence. Transkript keeps only the correction.</p><div class="try">"Coffee at 2, actually 3" becomes "Coffee at 3."</div></div>
+    <div class="fc"><h3><b>05</b>Smart lists</h3><p>Say numbers or "first, second" and Transkript writes a numbered list.</p><div class="try">"one eggs two milk three bread" becomes a 3-line list.</div></div>
     <div class="fc"><h3><b>06</b>Voice commands</h3><p>Say "new line" or "new paragraph" for breaks. End with "press enter" to hit Enter after pasting.</p><div class="try">"Sounds good new line thanks press enter"</div></div>
-    <div class="fc"><h3><b>07</b>Command Mode</h3><p>Select text in any app, hold your key and say "Hey Voxa" plus an instruction. Voxa rewrites the selection. With nothing selected, it writes new text.</p><div class="try">"Hey Voxa, make this more formal"</div></div>
-    <div class="fc"><h3><b>08</b>Styles</h3><p>Pick how Voxa writes: Clean, Email, Chat, AI prompt, Notes, or your own Custom style.</p><div class="try">Open the Style tab and click one.</div></div>
-    <div class="fc"><h3><b>09</b>Dictionary</h3><p>Teach Voxa names, brands and jargon so they are always spelled right.</p><div class="try">"n eight n" becomes "n8n"</div></div>
-    <div class="fc"><h3><b>10</b>Snippets</h3><p>Say a short phrase and Voxa pastes the full text, like a link or an intro.</p><div class="try">"my booking link" pastes your whole link.</div></div>
-    <div class="fc"><h3><b>11</b>Any language</h3><p>Choose a language or set Auto-detect, and Voxa follows what you speak.</p><div class="try">Settings, Language.</div></div>
-    <div class="fc"><h3><b>12</b>Pick your mic</h3><p>Choose which microphone Voxa listens to, like a headset or a desk mic.</p><div class="try">Settings, Microphone.</div></div>
+    <div class="fc"><h3><b>07</b>Command Mode</h3><p>Select text in any app, hold your key and say "Hey Transkript" plus an instruction. Transkript rewrites the selection. With nothing selected, it writes new text.</p><div class="try">"Hey Transkript, make this more formal"</div></div>
+    <div class="fc"><h3><b>08</b>Styles</h3><p>Pick how Transkript writes: Clean, Email, Chat, AI prompt, Notes, or your own Custom style.</p><div class="try">Open the Style tab and click one.</div></div>
+    <div class="fc"><h3><b>09</b>Dictionary</h3><p>Teach Transkript names, brands and jargon so they are always spelled right.</p><div class="try">"n eight n" becomes "n8n"</div></div>
+    <div class="fc"><h3><b>10</b>Snippets</h3><p>Say a short phrase and Transkript pastes the full text, like a link or an intro.</p><div class="try">"my booking link" pastes your whole link.</div></div>
+    <div class="fc"><h3><b>11</b>Any language</h3><p>Choose a language or set Auto-detect, and Transkript follows what you speak.</p><div class="try">Settings, Language.</div></div>
+    <div class="fc"><h3><b>12</b>Pick your mic</h3><p>Choose which microphone Transkript listens to, like a headset or a desk mic.</p><div class="try">Settings, Microphone.</div></div>
     <div class="fc"><h3><b>13</b>Usage bar</h3><p>See how much of your free Groq audio limit you used this hour and today, and when it frees up.</p><div class="try">On the Home screen.</div></div>
-    <div class="fc"><h3><b>14</b>Voice Notes</h3><p>Capture quick voice notes right inside Voxa without pasting into another app. Append by voice, pin, search, or turn into bullets.</p><div class="try">Open the Notes tab and hit Dictate note.</div></div>
-    <div class="fc"><h3><b>15</b>Meeting notetaker</h3><p>Record a whole meeting — your mic plus the other speakers’ audio — labelled You: and Speaker 1: live, then numbered (Speaker 2:, Speaker 3:) and named per speaker, then Voxa writes the main points, decisions and action items.</p><div class="try">Notes tab, then Start meeting.</div></div>
+    <div class="fc"><h3><b>14</b>Voice Notes</h3><p>Capture quick voice notes right inside Transkript without pasting into another app. Append by voice, pin, search, or turn into bullets.</p><div class="try">Open the Notes tab and hit Dictate note.</div></div>
+    <div class="fc"><h3><b>15</b>Meeting notetaker</h3><p>Record a whole meeting — your mic plus the other speakers’ audio — labelled You: and Speaker 1: live, then numbered (Speaker 2:, Speaker 3:) and named per speaker, then Transkript writes the main points, decisions and action items.</p><div class="try">Notes tab, then Start meeting.</div></div>
   </div>
 </section>
 
@@ -211,6 +221,12 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
 .mcard details summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:14px}
 .mcard details p{white-space:pre-wrap;margin:8px 0 0;max-height:260px;overflow-y:auto}
 .mbge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#2b1a0c;color:var(--y);border:1px solid #5a3d26}
+.mslides{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.mslide{flex:none;cursor:pointer;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);text-align:center}
+.mslide img{display:block;width:136px;height:76px;object-fit:cover}
+.mslide span{display:block;font-size:11px;color:var(--mute);padding:2px 4px}
+.mdraft{background:var(--plane);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}
+.mdraft pre{margin:0;white-space:pre-wrap;font:inherit;font-size:14px}
 </style>
 <section class="view" id="v-notes">
   <div class="head"><h1>Notes</h1><input id="nq" placeholder="Search notes & meetings" style="max-width:300px"></div>
@@ -220,17 +236,17 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
       <span class="mclock" id="meetClock">00:00</span>
       <input id="meetTitle" placeholder="Meeting title (optional)">
     </div>
-    <div class="mstat" id="meetStat">Record a meeting and Voxa transcribes it live — You: is you, Speaker 1: is everyone else combined — then numbers the others Speaker 1, Speaker 2, Speaker 3 (or their name once identified) and writes the main points, decisions and action items. On a Mac, allow Screen Recording to also capture the other speakers’ audio.</div>
+    <div class="mstat" id="meetStat">Record a meeting and Transkript transcribes it live — You: is you, Speaker 1: is everyone else combined — then numbers the others Speaker 1, Speaker 2, Speaker 3 (or their name once identified) and writes the main points, decisions and action items. On a Mac, allow Screen Recording to also capture the other speakers’ audio.</div>
     <div class="mlive" id="meetLive"></div>
   </div>
   <div id="meetList"></div>
   <div class="nbar">
     <div class="nbar-top">
       <button type="button" class="nrec" id="noteRec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="noteRecLbl">Dictate note</span></button>
-      <span class="mute small" id="noteStat">Click to record a voice note right into Voxa, or type one below.</span>
+      <span class="mute small" id="noteStat">Click to record a voice note right into Transkript, or type one below.</span>
     </div>
     <textarea id="noteDraft" placeholder="Take a quick note… (Cmd/Ctrl+Enter to save)"></textarea>
-    <div class="nbar-foot"><span class="mute small">Saved locally in your Voxa folder.</span><button type="button" id="noteSave">Save note</button></div>
+    <div class="nbar-foot"><span class="mute small">Saved locally in your Transkript folder.</span><button type="button" id="noteSave">Save note</button></div>
   </div>
   <div class="ngrid" id="noteList"></div>
 </section>
@@ -250,10 +266,10 @@ label.f{display:grid;gap:6px;margin:16px 0;font-weight:500}
 label.f small{font-weight:400;color:var(--mute);font-size:14px}
 </style>
 <section class="view" id="v-style">
-  <div class="head"><h1>Style</h1><p class="mute small" style="margin:0">How Voxa rewrites what you say before it pastes.</p></div>
+  <div class="head"><h1>Style</h1><p class="mute small" style="margin:0">How Transkript rewrites what you say before it pastes.</p></div>
   <div class="modes" id="modes"></div>
   <label class="f">Custom style instructions<small>Used when the Custom style is picked.</small><textarea id="customTxt" rows="4"></textarea></label>
-  <label class="f">Wake phrase name<small>Start with “Hey <span id="wakeEx">Voxa</span>, …” to give a command instead of dictating. Select text first and Voxa rewrites it in place.</small><input id="wake"></label>
+  <label class="f">Wake phrase name<small>Start with “Hey <span id="wakeEx">Transkript</span>, …” to give a command instead of dictating. Select text first and Transkript rewrites it in place.</small><input id="wake"></label>
 </section>
 
 <style>
@@ -265,7 +281,7 @@ label.f small{font-weight:400;color:var(--mute);font-size:14px}
 @media(max-width:600px){.row,.add{grid-template-columns:1fr}}
 </style>
 <section class="view" id="v-dict">
-  <div class="head"><h1>Dictionary</h1><p class="mute small" style="margin:0">Names and terms Voxa should always spell your way.</p></div>
+  <div class="head"><h1>Dictionary</h1><p class="mute small" style="margin:0">Names and terms Transkript should always spell your way.</p></div>
   <form class="add" id="dictAdd"><input id="dFrom" placeholder="Heard as (e.g. claude code)" required><input id="dTo" placeholder="Write as (e.g. Claude Code)" required><button>Add word</button></form>
   <div class="rows" id="dictRows"></div>
 </section>
@@ -296,17 +312,27 @@ code{font-size:13px;background:var(--plane);padding:2px 6px;border-radius:6px;ov
       <option value="local">Local Whisper (private, runs on your computer)</option>
       <option value="builtin">Claude built-in dictation (in Claude's window only)</option>
     </select></label>
-    <label class="f">Groq API key<small>Free at console.groq.com → API Keys. Stored only in your Voxa folder.</small><input id="groqKey" type="password" autocomplete="off" placeholder="gsk_…"></label>
+    <label class="f">Groq API key<small>Free at console.groq.com → API Keys. Stored only in your Transkript folder.</small><input id="groqKey" type="password" autocomplete="off" placeholder="gsk_…"></label>
     <label class="f" style="grid-column:1/-1">Local command<small>Any command that prints the transcript. <code>{file}</code> is replaced by the recording (16 kHz WAV).</small><input id="localCmd"></label>
     <label class="f">Language<select id="lang"><option value="en">English</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="pt">Portuguese</option><option value="ko">Korean</option><option value="ja">Japanese</option><option value="zh">Chinese</option><option value="auto">Auto-detect</option></select></label>
+    <label class="f">Theme<select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label>
     <h2>Behaviour</h2>
-    <label class="f">Talk key<small>Click the box, then press and hold the key you want (or a combo like Ctrl + Alt) and let go. Hold it to talk, release to paste at your cursor. A normal key like [ or F9 won't type while Voxa is running.</small><button type="button" id="keyCap" style="text-align:left"></button></label>
-    <label class="f">Microphone<small>Which mic Voxa listens to when you hold the key. Plugged one in? Press Refresh microphones below.</small><select id="micSel"><option value="">System default</option></select></label>
+    <label class="f">Talk key<small>Click the box, then press and hold the key you want (or a combo like Ctrl + Alt) and let go. Hold it to talk, release to paste at your cursor. A normal key like [ or F9 won't type while Transkript is running.</small><button type="button" id="keyCap" style="text-align:left"></button></label>
+    <label class="f">Microphone<small>Which mic Transkript listens to when you hold the key. Plugged one in? Press Refresh microphones below.</small><select id="micSel"><option value="">System default</option></select></label>
     <div>
       <label class="tog"><input type="checkbox" id="hands">Hands-free: double-tap the talk key to lock recording on, tap once to stop</label>
       <label class="tog"><input type="checkbox" id="autoPaste">Paste into the active app</label>
-      <label class="tog"><input type="checkbox" id="aiClean">AI clean-up with Claude</label>
+      <label class="tog"><input type="checkbox" id="aiClean">AI clean-up</label>
+      <label class="tog"><input type="checkbox" id="autoStyle">Auto-style per app (Slack → Chat, Mail → Email, Cursor/VS Code → Code)</label>
+      <label class="tog"><input type="checkbox" id="contextAware">Use selected text as context for names &amp; spelling (sent to Groq when selected)</label>
+      <label class="tog"><input type="checkbox" id="sounds">Start &amp; stop sound cues</label>
       <label class="tog"><input type="checkbox" id="notify">Notify when text is pasted</label>
+      <label class="tog"><input type="checkbox" id="launchLogin">Launch Transkript at login</label>
+    </div>
+    <div>
+      <label class="tog"><input type="checkbox" id="autoDetectMeet">Detect meetings automatically (Zoom, Meet, Teams, FaceTime)</label>
+      <label class="tog"><input type="checkbox" id="captureSlides">Capture slides during screen shares</label>
+      <label class="tog"><input type="checkbox" id="diarize">Voice-based speaker diarization (downloads ~45 MB model on first use)</label>
     </div>
     <h2>Usage</h2>
     <div class="usage" id="usageSet" style="grid-column:1/-1;margin:0">
@@ -317,7 +343,7 @@ code{font-size:13px;background:var(--plane);padding:2px 6px;border-radius:6px;ov
     </div>
     <h2>Desktop access</h2>
     <div class="perm" id="perms"></div>
-    <div class="btnrow"><button id="permBtn">Grant access</button><button id="manageBtn">Manage permissions</button><button id="openDir">Open Voxa folder</button><button id="micRef">Refresh microphones</button><button id="testPaste">Test paste in 3s</button></div>
+    <div class="btnrow"><button id="permBtn">Grant access</button><button id="manageBtn">Manage permissions</button><button id="openDir">Open Transkript folder</button><button id="micRef">Refresh microphones</button><button id="testPaste">Test paste in 3s</button></div>
     <p class="mute small" style="grid-column:1/-1" id="dirLbl"></p>
     <h2>Diagnostics</h2><pre id="dbg" class="mute small" style="grid-column:1/-1;white-space:pre-wrap;margin:0">Nothing logged yet.</pre>
   </div>
@@ -334,13 +360,36 @@ const MODES=[
  {id:'email',n:'Email',d:'Polished, friendly and professional, with paragraphs.',p:'Turn this dictated text into a polished, friendly, professional email body. Use short paragraphs. Keep every fact and request. Do not invent a subject, names or a signature that were not said.'},
  {id:'chat',n:'Chat',d:'Short and casual for Slack, Discord or texts.',p:'Turn this dictated text into a short, casual chat message for Slack or a text. Lowercase is fine, no greeting or sign-off, keep it brief and natural.'},
  {id:'prompt',n:'AI prompt',d:'Clear, structured instructions for Claude Code, Cursor or ChatGPT.',p:'Turn this dictated text into a clear, well-structured prompt for an AI coding assistant. Keep every requirement, file name and technical term exactly. Use short paragraphs or a numbered list of steps where it helps. Do not add requirements that were not said.'},
+ {id:'code',n:'Code / IDE',d:'Formats file names, symbols, camelCase/snake_case, and code prompts cleanly.',p:'Turn this dictated text into clean developer text for an IDE, terminal, or coding assistant. Format spoken identifiers accurately ("camel case user id" -> userId, "snake case max retries" -> max_retries, "src slash main dot ts" -> src/main.ts). Preserve exact technical terms, CLI flags, and file paths. Wrap inline code symbols or file paths in backticks where helpful. Keep it concise.'},
  {id:'notes',n:'Notes',d:'Bullet points you can scan later.',p:'Turn this dictated text into concise bullet-point notes using "- " bullets. Keep every fact, number, name and action item.'},
  {id:'custom',n:'Custom',d:'Your own instructions, below.',p:''},
  {id:'raw',n:'Raw',d:'Exactly what the engine heard. No AI.',p:''}];
 const isWin=()=>plat==='win32',isMac=()=>plat==='darwin';
 let D=null,sample=null,dict=null,plat='',home='',dir='',full=false,engineOk=false,regKey='',macP={mic:'granted',ax:'granted',screen:'granted'};
-let st={cfg:{engine:'groq',groqKey:'',localCmd:'whisper-cli -m "%USERPROFILE%\\whisper\\ggml-base.en.bin" -f "{file}" -nt -np',hotkey:'CmdOrCtrl+Shift+Space',holdKeys:['ControlLeft','AltLeft'],mic:'',mode:'clean',autoPaste:true,aiClean:true,notify:false,custom:'Write like a confident founder: short sentences, no fluff.',wake:'Voxa',lang:'en',hands:true},hist:[],notes:[],meetings:[],dict:[{from:'claude code',to:'Claude Code'},{from:'n eight n',to:'n8n'},{from:'go high level',to:'GoHighLevel'}],snips:[{trigger:'my booking link',text:'You can grab a time that works for you here: https://cal.com/your-link'}]};
-let phase='idle',t0=0,rec=null,liveTxt='',finals='',noteTarget=null;
+let st={cfg:{engine:'groq',groqKey:'',localCmd:'whisper-cli -m "%USERPROFILE%\\whisper\\ggml-base.en.bin" -f "{file}" -nt -np',hotkey:'CmdOrCtrl+Shift+Space',holdKeys:['ControlLeft','AltLeft'],mic:'',mode:'clean',autoPaste:true,aiClean:true,autoStyle:true,contextAware:true,sounds:true,autoDetectMeet:true,captureSlides:true,diarize:true,theme:'dark',notify:false,custom:'Write like a confident founder: short sentences, no fluff.',wake:'Transkript',lang:'en',hands:true},hist:[],notes:[],meetings:[],dict:[{from:'claude code',to:'Claude Code'},{from:'n eight n',to:'n8n'},{from:'go high level',to:'GoHighLevel'}],snips:[{trigger:'my booking link',text:'You can grab a time that works for you here: https://cal.com/your-link'}]};
+let phase='idle',t0=0,rec=null,liveTxt='',finals='',noteTarget=null,pendingFront=null,lastWav=null,detectedMeet=null;
+
+function applyTheme(){const t=st.cfg.theme||'dark';
+ const eff=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;
+ document.documentElement.dataset.theme=eff}
+matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if((st.cfg.theme||'dark')==='system')applyTheme()});
+
+function playCue(kind){if(st.cfg.sounds===false)return;
+ try{const ac=new (window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';const now=ac.currentTime;
+  if(kind==='start'){o.frequency.setValueAtTime(520,now);o.frequency.exponentialRampToValueAtTime(760,now+0.07)}
+  else{o.frequency.setValueAtTime(640,now);o.frequency.exponentialRampToValueAtTime(420,now+0.08)}
+  g.gain.setValueAtTime(0.0001,now);g.gain.exponentialRampToValueAtTime(0.055,now+0.015);g.gain.exponentialRampToValueAtTime(0.0001,now+0.09);
+  o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+0.1);setTimeout(()=>ac.close().catch(()=>{}),200)}catch{}}
+
+function mapAppToMode(front){if(!front||!front.app)return null;
+ const a=(front.app+' '+(front.title||'')).toLowerCase();
+ if(/\b(slack|discord|messages|whatsapp|telegram|signal|imessage)\b/.test(a))return 'chat';
+ if(/\b(mail|outlook|superhuman|spark|airmail|thunderbird|gmail)\b/.test(a))return 'email';
+ if(/\b(cursor|code|visual studio|windsurf|zed|terminal|iterm|warp|alacritty|kitty|xcode|intellij|webstorm|pycharm|grok build)\b/.test(a))return 'code';
+ if(/\b(chatgpt|claude|perplexity)\b/.test(a))return 'prompt';
+ if(/\b(word|pages|notion|docs|obsidian|bear)\b/.test(a))return 'clean';
+ return null}
 
 /* ---------- storage ---------- */
 let saveT;
@@ -427,16 +476,18 @@ async function transcribeSeg(wav){const c=st.cfg;
   throw new Error('empty verbose reply')}
  catch(e){log('timestamped transcription unavailable, using plain text: '+e.message);const t=(await transcribe(wav)||'').trim();return t?[{start:0,text:t}]:[]}}
 function enqueueSegment(mtg,m,s,rate,offSec){mtg.chunks++;const idx=mtg.chunks,off=offSec||0;
+ if(s&&s.length&&mtg.sysPcm){const w=toWav([s],rate);mtg.sysPcm.push(w.bytes.slice(44))}
  mtg.queue=mtg.queue.then(async()=>{const segs=[];
   for(const [who,arr] of [['You',m],['Speaker 1',s]]){
    if(!arr||arr.length/rate<.4||rmsOf(arr)<0.0035)continue;
    const wav=toWav([arr],rate);
    try{let ss;try{ss=await transcribeSeg(wav)}catch(e1){log('meeting chunk '+idx+' '+who+' retry: '+e1.message);await new Promise(r=>setTimeout(r,800));ss=await transcribeSeg(wav)}
     if(st.cfg.engine==='groq'){(st.use=st.use||[]).push({t:Date.now(),secs:wav.secs});st.use.sort((a,b)=>a.t-b.t);save()}
-    for(const g of ss)segs.push({t:off+(g.start||0),who,text:g.text})}
+    for(const g of ss)segs.push({t:off+(g.start||0),end:off+(g.end||g.start||0)+2,who,text:g.text})}
    catch(e){log('meeting chunk '+idx+' '+who+' failed: '+e.message)}}
   if(!segs.length)return;
   segs.sort((a,b)=>a.t-b.t);
+  for(const g of segs)mtg.rawSegs.push(g);
   const lines=[];for(const g of segs){const last=lines[lines.length-1];if(last&&last.who===g.who)last.text+=' '+g.text;else lines.push({who:g.who,text:g.text})}
   for(const L of lines)mtg.parts.push(L.who+': '+L.text.trim());
   if(meet===mtg){const lv=$('#meetLive');lv.textContent=mtg.parts.join('\n');lv.scrollTop=lv.scrollHeight}})}
@@ -446,7 +497,7 @@ function flushMeetChunk(){if(!meet)return;const need=Math.round(meet.ctx.sampleR
  if(m||s){enqueueSegment(meet,m,s,meet.ctx.sampleRate,meet.offSec||0);meet.offSec=(meet.offSec||0)+MEET_CHUNK}}
 async function startMeeting(){if(meet){stopMeeting();return}
  if(phase!=='idle'){toast('Finish the current dictation first.');return}
- if(!full){toast('Meetings need the desktop app. Install Voxa as an app first.');return}
+ if(!full){toast('Meetings need the desktop app. Install Transkript as an app first.');return}
  if(!engineOk){$('[data-v=settings]').click();toast('Finish engine setup first.');return}
  meetSay('Starting meeting…');
  let micStream,sysStream=null,sysNote='';
@@ -454,7 +505,7 @@ async function startMeeting(){if(meet){stopMeeting();return}
   micStream=await navigator.mediaDevices.getUserMedia({audio:{deviceId,channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
  catch(e){toast('Microphone unavailable: '+e.message);meetSay('Microphone unavailable: '+e.message);return}
  try{let wantSys=true;
-  if(isMac()){await macPerms();if(macP.screen!=='granted'){wantSys=false;sysNote='Screen Recording is not allowed yet, so this meeting hears only you. Allow Voxa under System Settings → Privacy & Security → Screen Recording, then start the meeting again to capture everyone';D.mac?.askScreen?.().catch(()=>{})}}
+  if(isMac()){await macPerms();if(macP.screen!=='granted'){wantSys=false;sysNote='Screen Recording is not allowed yet, so this meeting hears only you. Allow Transkript under System Settings → Privacy & Security → Screen Recording, then start the meeting again to capture everyone';D.mac?.askScreen?.().catch(()=>{})}}
   if(wantSys){meetSay('Microphone is on — setting up system audio…');
    const p=navigator.mediaDevices.getDisplayMedia({video:true,audio:true});let abandoned=false;
    p.then(s=>{if(abandoned)s.getTracks().forEach(t=>t.stop())}).catch(()=>{});
@@ -468,7 +519,11 @@ async function startMeeting(){if(meet){stopMeeting();return}
  const onLvl=v=>{if(D?.overlay)D.overlay.level(v)};
  const micCap=captureSource(micStream,ctx,onLvl);
  const sysCap=sysStream?captureSource(sysStream,ctx,onLvl):null;
- meet={title:$('#meetTitle').value.trim(),t0:Date.now(),ctx,micCap,sysCap,streams:[micStream,...(sysStream?[sysStream]:[])],parts:[],queue:Promise.resolve(),chunks:0,offSec:0,mode:sysCap?'mic+system':'mic',timer:null,tick:null};
+ const mid=Date.now();
+ meet={id:mid,title:$('#meetTitle').value.trim(),t0:Date.now(),ctx,micCap,sysCap,streams:[micStream,...(sysStream?[sysStream]:[])],parts:[],rawSegs:[],sysPcm:sysCap?[]:null,queue:Promise.resolve(),chunks:0,offSec:0,mode:sysCap?'mic+system':'mic',timer:null,tick:null};
+ D?.meet?.setActive(true).catch(()=>{});
+ if(st.cfg.captureSlides!==false&&D?.meet?.slidesStart)D.meet.slidesStart(mid,dir).catch(()=>{});
+ playCue('start');
  phase='meet';ui();flag('rec');meetBtnUI();
  $('#meetClock').textContent='00:00';$('#meetLive').textContent='';
  meetSay(sysCap?'Recording your mic and the meeting audio. A transcript chunk lands every '+MEET_CHUNK+' seconds.':'Recording mic only — '+sysNote+'. A transcript chunk lands every '+MEET_CHUNK+' seconds.');
@@ -482,16 +537,34 @@ async function stopMeeting(){const mtg=meet;if(!mtg)return;meet=null;
  if((m&&m.length/rate>.4)||(s&&s.length/rate>.4))enqueueSegment(mtg,m,s,rate,mtg.offSec||0);
  for(const c of [mtg.micCap,mtg.sysCap]){if(c){try{c.sp.disconnect();c.src.disconnect()}catch{}}}
  mtg.streams.forEach(st2=>st2.getTracks().forEach(t=>t.stop()));mtg.ctx.close().catch(()=>{});
+ playCue('stop');
+ D?.meet?.setActive(false).catch(()=>{});
+ const slides=D?.meet?.slidesStop?await D.meet.slidesStop().catch(()=>[]):[];
  const dur=Date.now()-mtg.t0;meetBusy=true;phase='busy';ui();meetBtnUI();meetSay('Finishing the transcript…');
  try{await mtg.queue}catch{}
- const transcript=mtg.parts.join('\n').trim();
+ let transcript=mtg.parts.join('\n').trim();
  if(!transcript||transcript==='[part 1 could not be transcribed]'){meetBusy=false;phase='idle';ui();meetBtnUI();meetSay('Heard nothing to transcribe. Check your mic (and system audio sharing) and try again.');toast('Meeting was empty — nothing heard.');return}
+ let diarized=false;
+ if(st.cfg.diarize!==false&&mtg.sysPcm&&mtg.sysPcm.length&&D?.meet?.diarize){
+  meetSay('Identifying speakers by voice…');
+  try{const total=mtg.sysPcm.reduce((a,b)=>a+b.length,0),wav=new Uint8Array(44+total),v=new DataView(wav.buffer),w=(p,s)=>{for(let i=0;i<s.length;i++)v.setUint8(p+i,s.charCodeAt(i))};
+   w(0,'RIFF');v.setUint32(4,36+total,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,total,true);
+   let o=44;for(const c of mtg.sysPcm){wav.set(c,o);o+=c.length}
+   const sysPath=dir+'/meetings/'+mtg.id+'-sys.wav';await D.fs.mkdir(dir+'/meetings',{recursive:true});await D.fs.writeFile(sysPath,wav);
+   const res=await D.meet.diarize(sysPath,dir+'/models');D.fs.rm(sysPath).catch(()=>{});
+   if(res?.ok&&res.segs?.length){
+    const pick=(a,b)=>{const sc={};for(const d of res.segs){const ov=Math.min(b,d.end)-Math.max(a,d.start);if(ov>0)sc[d.speaker]=(sc[d.speaker]||0)+ov}
+     let best=1,bv=0;for(const [k,val] of Object.entries(sc))if(val>bv){bv=val;best=+k}return best};
+    const merged=[];for(const g of mtg.rawSegs){const who=g.who==='You'?'You':'Speaker '+pick(g.t,g.end||g.t+2);const last=merged[merged.length-1];if(last&&last.who===who)last.text+=' '+g.text;else merged.push({who,text:g.text})}
+    transcript=merged.map(L=>L.who+': '+L.text.trim()).join('\n');diarized=true;log('voice diarization: '+new Set(res.segs.map(s=>s.speaker)).size+' speaker(s)')}
+   else if(res?.err)log('voice diarization fallback: '+res.err)}
+  catch(e){log('voice diarization fallback: '+e.message)}}
  meetSay('Labelling the speakers…');
- const labelled=await relabelSpeakers(transcript);
+ const labelled=await relabelSpeakers(transcript,diarized);
  const transcript2=labelled||transcript;
  meetSay('Writing up the main points, decisions and action items…');setState('Summarizing meeting…');
  const sum=await summarizeMeeting(transcript2);
- const rec={id:Date.now(),t:mtg.t0,title:mtg.title||('Meeting — '+when(mtg.t0)),dur,transcript:transcript2,summary:sum,mode:mtg.mode};
+ const rec={id:mtg.id,t:mtg.t0,title:mtg.title||('Meeting — '+when(mtg.t0)),dur,transcript:transcript2,summary:sum,slides,mode:mtg.mode};
  st.meetings=st.meetings||[];st.meetings.unshift(rec);st.meetings=st.meetings.slice(0,100);save();renderMeetings();
  meetBusy=false;phase='idle';ui();meetBtnUI();$('#meetTitle').value='';
  meetSay('Saved. The summary is below — use Copy summary to drop it into your doc, email or chat.');
@@ -503,17 +576,20 @@ function fallbackSummary(text){const sents=(text.match(/[^.!?\n]+[.!?]+|[^.!?\n]
  const scored=sents.map((s,i)=>({s,i,sc:(kw.test(s)?3:0)+(s.includes('?')?.5:0)-Math.abs(s.length-140)/300})).sort((a,b)=>b.sc-a.sc);
  const pick=rx=>sents.filter(s=>rx.test(s)).slice(0,6);
  return {overview:sents.slice(0,3).join(' ')||text.slice(0,300),points:scored.slice(0,6).sort((a,b)=>a.i-b.i).map(x=>x.s),decisions:pick(/\b(decided|agreed|decision)\b/i),actions:pick(/\b(will|going to|needs? to|todo|follow up|send|ship|fix|build)\b/i).map(task=>({who:'Unassigned',task,due:''})),questions:pick(/\?|\b(risk|blocker|concern|unresolved|open question)\b/i)}}
-async function relabelSpeakers(text){const numbered=text.replace(/^Others:/gm,'Speaker 1:');
- if(!/^Others:/m.test(text))return numbered;
+async function relabelSpeakers(text,diarized){const numbered=text.replace(/^Others:/gm,'Speaker 1:');
+ if(!/^Speaker \d+:/m.test(numbered))return numbered;
+ const splitRule=diarized
+  ?'- "Speaker 1:", "Speaker 2:", "Speaker 3:"... were already separated by voice. Keep their speaker numbers consistent; do NOT merge or re-split them.'
+  :'- "Speaker 1:" lines contain one or more other participants mixed together. Split them into separate speakers wherever a different person starts talking, numbering the others Speaker 1, Speaker 2, Speaker 3... in order of first appearance.';
  const prompt=`You are labelling speakers in a meeting transcript. Return ONLY the relabelled transcript: one speaker turn per line, formatted "Label: text", with no preamble or explanation.
 Rules:
 - "You:" lines are all the same person (the person recording). Keep the label "You:" for them.
-- "Speaker 1:" lines contain one or more other participants mixed together. Split them into separate speakers wherever a different person starts talking, numbering the others Speaker 1, Speaker 2, Speaker 3... in order of first appearance.
+${splitRule}
 - Names: if a participant is addressed by name and then responds (for example "John, what do you think?" followed by their reply), label that responder "John:" from then on. Do the same when someone introduces themselves ("I'm Sarah"). Once a speaker is named, always use that name for them instead of their number.
-- Never invent a name. If you cannot tell that two turns are different people, keep them under the same number.
-- Preserve every word exactly as written. Only change labels and split lines where the speaker changes.
+- Never invent a name.
+- Preserve every word exactly as written.
 Transcript:
-"""${text}"""`;
+"""${numbered}"""`;
  const out=await ai(prompt,true,8000);
  if(!out)return numbered;
  const w0=words(text),w1=words(out);
@@ -541,8 +617,19 @@ function liList(a){return a&&a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').joi
 function renderMeetings(){st.meetings=st.meetings||[];const q=($('#nq')?.value||'').toLowerCase();
  const hay=m=>((m.title||'')+' '+(m.transcript||'')+' '+JSON.stringify(m.summary||{})).toLowerCase();
  const r=st.meetings.filter(m=>!q||hay(m).includes(q));
- $('#meetList').innerHTML=r.length?r.map(m=>{const s=m.summary;return `<div class="mcard" data-mid="${m.id}"><div class="mcard-head"><input value="${esc(m.title||'')}" data-mtitle="${m.id}" placeholder="Untitled meeting"><span class="mbge">${m.mode==='mic+system'?'Mic + system audio':'Microphone only'}</span></div><div class="mute small">${esc(when(m.t))} · ${fmtClock(m.dur||0)} · ${words(m.transcript||'')} words</div><div class="msum">${s?.overview?'<div><h4>Summary</h4><p>'+esc(s.overview)+'</p></div>':''}${s?.points?.length?'<div><h4>Main points</h4>'+liList(s.points)+'</div>':''}${s?.decisions?.length?'<div><h4>Decisions</h4>'+liList(s.decisions)+'</div>':''}${s?.actions?.length?'<div><h4>Action items</h4><ul>'+s.actions.map(a=>'<li><b>'+esc(a.who)+'</b> — '+esc(a.task)+(a.due?' <span class="mute">(due '+esc(a.due)+')</span>':'')+'</li>').join('')+'</ul></div>':''}${s?.questions?.length?'<div><h4>Open questions</h4>'+liList(s.questions)+'</div>':''}${!s?'<p class="mute small">No summary yet — summarising needs the Groq engine with a key in Settings.</p>':''}<details><summary>Full transcript</summary><p>${esc(m.transcript||'')}</p></details></div><div class="nfoot"><span>${s?.actions?.length?s.actions.length+' action item'+(s.actions.length>1?'s':''):'Meeting notes'}</span><div class="nacts"><button type="button" data-mscopy="${m.id}">Copy summary</button><button type="button" data-mtcopy="${m.id}">Copy transcript</button><button type="button" data-mnote="${m.id}">Save as note</button><button type="button" data-mdel="${m.id}" aria-label="Delete meeting">✕</button></div></div></div>`}).join(''):(q&&st.meetings.length?'<div class="empty">No matching meetings.</div>':'')}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-mscopy],[data-mtcopy],[data-mnote],[data-mdel]');if(!b)return;
+ $('#meetList').innerHTML=r.length?r.map(m=>{const s=m.summary;return `<div class="mcard" data-mid="${m.id}"><div class="mcard-head"><input value="${esc(m.title||'')}" data-mtitle="${m.id}" placeholder="Untitled meeting"><span class="mbge">${m.mode==='mic+system'?'Mic + system audio':'Microphone only'}</span></div><div class="mute small">${esc(when(m.t))} · ${fmtClock(m.dur||0)} · ${words(m.transcript||'')} words</div><div class="msum">${s?.overview?'<div><h4>Summary</h4><p>'+esc(s.overview)+'</p></div>':''}${s?.points?.length?'<div><h4>Main points</h4>'+liList(s.points)+'</div>':''}${s?.decisions?.length?'<div><h4>Decisions</h4>'+liList(s.decisions)+'</div>':''}${s?.actions?.length?'<div><h4>Action items</h4><ul>'+s.actions.map(a=>'<li><b>'+esc(a.who)+'</b> — '+esc(a.task)+(a.due?' <span class="mute">(due '+esc(a.due)+')</span>':'')+'</li>').join('')+'</ul></div>':''}${s?.questions?.length?'<div><h4>Open questions</h4>'+liList(s.questions)+'</div>':''}${!s?'<p class="mute small">No summary yet — summarising needs the Groq engine with a key in Settings.</p>':''}<details><summary>Full transcript</summary><p>${esc(m.transcript||'')}</p></details>${m.slides?.length?'<div><h4>Captured slides ('+m.slides.length+')</h4><div class="mslides">'+m.slides.map(sl=>`<div class="mslide" data-mslide="${esc(sl.file)}"><img src="file://${encodeURI(sl.file)}" alt="Slide"><span>${fmtClock((sl.t||0)*1000)}</span></div>`).join('')+'</div></div>':''}<div id="mdraft-${m.id}"></div></div><div class="nfoot"><span>${s?.actions?.length?s.actions.length+' action item'+(s.actions.length>1?'s':''):'Meeting notes'}</span><div class="nacts"><button type="button" data-mdraft="email" data-mid="${m.id}">Draft email</button><button type="button" data-mdraft="slack" data-mid="${m.id}">Slack update</button><button type="button" data-mdraft="brief" data-mid="${m.id}">Brief</button><button type="button" data-mscopy="${m.id}">Copy summary</button><button type="button" data-mtcopy="${m.id}">Copy transcript</button><button type="button" data-mnote="${m.id}">Save as note</button><button type="button" data-mdel="${m.id}" aria-label="Delete meeting">✕</button></div></div></div>`}).join(''):(q&&st.meetings.length?'<div class="empty">No matching meetings.</div>':'')}
+document.addEventListener('click',async e=>{const sl=e.target.closest('[data-mslide]');if(sl){D?.shell?.openPath(sl.dataset.mslide).catch(()=>{});return}
+ const dr=e.target.closest('[data-mdraft]');if(dr){const m=(st.meetings||[]).find(x=>String(x.id)===dr.dataset.mid);if(!m)return;
+  const kind=dr.dataset.mdraft,box=$('#mdraft-'+m.id),old=dr.textContent;dr.textContent='…';dr.disabled=true;
+  const prompts={email:'Write a clear, friendly follow-up email summarizing this meeting, key decisions, and next steps with owners. Keep it concise. Do not invent names or dates.',slack:'Write a crisp Slack channel update summarizing this meeting with short bullet points for takeaways and action items. Keep it scannable.',brief:'Write a structured one-page project brief based on this meeting: Context, Key Decisions, Action Plan, and Open Risks.'};
+  const out=await ai(`${prompts[kind]}\n\nMeeting title: ${m.title}\nSummary:\n${summaryText(m)}\n\nTranscript excerpt:\n"""${(m.transcript||'').slice(0,10000)}"""`,true);
+  dr.disabled=false;dr.textContent=old;
+  if(!out){toast('Could not reach Groq to draft.');return}
+  if(box)box.innerHTML=`<div class="mdraft"><div style="display:flex;justify-content:space-between;align-items:center"><b>Draft (${esc(kind)})</b><div class="nacts"><button type="button" data-mdcopy="${m.id}">Copy draft</button><button type="button" data-mdsave="${m.id}">Save as note</button></div></div><pre>${esc(out)}</pre></div>`;return}
+ const dc=e.target.closest('[data-mdcopy],[data-mdsave]');if(dc){const id=dc.dataset.mdcopy||dc.dataset.mdsave;const pre=$('#mdraft-'+id+' pre');if(!pre)return;
+  if(dc.dataset.mdsave){const m=(st.meetings||[]).find(x=>String(x.id)===id);addNote(pre.textContent,(m?.title||'Meeting')+' — draft');toast('Draft saved to Notes.');return}
+  try{await navigator.clipboard.writeText(pre.textContent);dc.textContent='Copied';setTimeout(()=>dc.textContent='Copy draft',1400)}catch{}return}
+ const b=e.target.closest('[data-mscopy],[data-mtcopy],[data-mnote],[data-mdel]');if(!b)return;
  const id=b.dataset.mscopy||b.dataset.mtcopy||b.dataset.mnote||b.dataset.mdel;
  const m=(st.meetings||[]).find(x=>String(x.id)===id);if(!m)return;
  if(b.dataset.mdel){st.meetings=st.meetings.filter(x=>String(x.id)!==id);save();renderMeetings();return}
@@ -564,12 +651,16 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-dx]'),b=e.
 $('#dictAdd').onsubmit=e=>{e.preventDefault();st.dict.unshift({from:$('#dFrom').value.trim(),to:$('#dTo').value.trim()});$('#dFrom').value=$('#dTo').value='';save();renderRows()};
 $('#snipAdd').onsubmit=e=>{e.preventDefault();st.snips.unshift({trigger:$('#sTrig').value.trim(),text:$('#sText').value});$('#sTrig').value=$('#sText').value='';save();renderRows()};
 function bindSettings(){const c=st.cfg;
- for(const k of ['engine','groqKey','localCmd','lang','wake'])$('#'+k).value=c[k];
- $('#customTxt').value=c.custom;$('#autoPaste').checked=c.autoPaste;$('#aiClean').checked=c.aiClean;$('#notify').checked=c.notify;$('#hands').checked=c.hands!==false;$('#wakeEx').textContent=c.wake;
- for(const k of ['engine','groqKey','localCmd','lang','wake'])$('#'+k).onchange=()=>{c[k]=$('#'+k).value.trim();save();$('#wakeEx').textContent=c.wake;status()};
- 
+ for(const k of ['engine','groqKey','localCmd','lang','wake','theme']){if($('#'+k))$('#'+k).value=c[k]??(k==='theme'?'dark':'')}
+ $('#customTxt').value=c.custom;
+ for(const k of ['autoPaste','aiClean','autoStyle','contextAware','sounds','autoDetectMeet','captureSlides','diarize','notify']){if($('#'+k))$('#'+k).checked=c[k]!==false&&(k==='notify'?!!c[k]:true)}
+ $('#hands').checked=c.hands!==false;$('#wakeEx').textContent=c.wake;applyTheme();
+ for(const k of ['engine','groqKey','localCmd','lang','wake','theme']){if($('#'+k))$('#'+k).onchange=()=>{c[k]=$('#'+k).value.trim();save();$('#wakeEx').textContent=c.wake;if(k==='theme')applyTheme();status()}}
  $('#customTxt').onchange=()=>{c.custom=$('#customTxt').value;save()};
- for(const k of ['autoPaste','aiClean','notify'])$('#'+k).onchange=()=>{c[k]=$('#'+k).checked;save()};$('#hands').onchange=()=>{c.hands=$('#hands').checked;save();startWatcher()}
+ for(const k of ['autoPaste','aiClean','autoStyle','contextAware','sounds','autoDetectMeet','captureSlides','diarize','notify']){if($('#'+k))$('#'+k).onchange=()=>{c[k]=$('#'+k).checked;save();if(k==='autoDetectMeet')D?.meet?.setAutoDetect(c[k]).catch(()=>{})}}
+ $('#hands').onchange=()=>{c.hands=$('#hands').checked;save();startWatcher()};
+ if($('#launchLogin')&&D?.app?.getLoginItem){D.app.getLoginItem().then(v=>$('#launchLogin').checked=!!v).catch(()=>{});
+  $('#launchLogin').onchange=()=>D.app.setLoginItem($('#launchLogin').checked).catch(()=>{})}
  $('#micSel').onchange=()=>{c.mic=$('#micSel').value;save();startWatcher()};$('#micRef').onclick=()=>startWatcher();renderMics()}
 
 /* ---------- status / banner ---------- */
@@ -583,11 +674,14 @@ function status(){const c=st.cfg;let ok=false,lbl='';
  $('#keyLbl').textContent=watcher?(wReady?'Hold '+st.cfg.holdKeys.map(keyName).join(' + '):isMac()&&macP.ax!=='granted'?'Needs Accessibility access':'Starting key listener…'):full&&(isWin()||isMac())?'Key listener not running':regKey?'Hotkey '+regKey.replace('CmdOrCtrl',isWin()?'Ctrl':'Cmd'):'';
  banner()}
 function banner(){const b=$('#banner'),c=st.cfg;let h='';
- if(!D?.fs&&c.engine!=='builtin'){h=`<div class="banner"><p><b>Voxa lives on your desktop.</b> Install it as an app so it can listen from any program and paste where your cursor is. Until then you can try it here with Claude's built-in dictation.</p><button id="bInstall">Install as app</button><button id="bTry" style="background:none;color:inherit">Try it here</button></div>`}
- else if(D?.fs&&!full){h=`<div class="banner"><p><b>One step left.</b> Allow desktop access so Voxa can record, transcribe, and paste into other apps, and use a global hotkey.</p><button id="bPerm">Allow access</button></div>`}
- else if(full&&isMac()&&(macP.mic!=='granted'||macP.ax!=='granted')){h=`<div class="banner"><p><b>Two quick Mac permissions.</b> ${macP.mic!=='granted'?'<b>Microphone</b> lets Voxa hear you. ':''}${macP.ax!=='granted'?'<b>Accessibility</b> lets Voxa see your talk key in any app and paste at your cursor. Turn Voxa on in the list that opens.':''}</p>${macP.mic!=='granted'?'<button id="bMic">Allow microphone</button>':''}${macP.ax!=='granted'?'<button id="bAx">Open Accessibility</button>':''}</div>`}
+ if(!D?.fs&&c.engine!=='builtin'){h=`<div class="banner"><p><b>Transkript lives on your desktop.</b> Install it as an app so it can listen from any program and paste where your cursor is. Until then you can try it here with Claude's built-in dictation.</p><button id="bInstall">Install as app</button><button id="bTry" style="background:none;color:inherit">Try it here</button></div>`}
+ else if(D?.fs&&!full){h=`<div class="banner"><p><b>One step left.</b> Allow desktop access so Transkript can record, transcribe, and paste into other apps, and use a global hotkey.</p><button id="bPerm">Allow access</button></div>`}
+ else if(full&&isMac()&&(macP.mic!=='granted'||macP.ax!=='granted')){h=`<div class="banner"><p><b>Two quick Mac permissions.</b> ${macP.mic!=='granted'?'<b>Microphone</b> lets Transkript hear you. ':''}${macP.ax!=='granted'?'<b>Accessibility</b> lets Transkript see your talk key in any app and paste at your cursor. Turn Transkript on in the list that opens.':''}</p>${macP.mic!=='granted'?'<button id="bMic">Allow microphone</button>':''}${macP.ax!=='granted'?'<button id="bAx">Open Accessibility</button>':''}</div>`}
  else if(!engineOk&&c.engine==='groq'){h=`<div class="banner"><p><b>Add your free Groq key</b> to turn on fast cloud transcription, or switch to Local Whisper in Settings.</p><button id="bSet">Open Settings</button></div>`}
+ else if(detectedMeet&&phase==='idle'){h=`<div class="banner"><p><b>Meeting detected (${esc(detectedMeet.app)}).</b> Start recording and summarizing it in Transkript?</p><button id="bMeetGo">Start meeting</button><button id="bMeetNo" style="background:none;color:inherit">Dismiss</button></div>`}
  b.innerHTML=h;
+ $('#bMeetGo')&&($('#bMeetGo').onclick=()=>{const m=detectedMeet;detectedMeet=null;banner();$('[data-v=notes]').click();if(m?.title)$('#meetTitle').value=m.title;startMeeting()});
+ $('#bMeetNo')&&($('#bMeetNo').onclick=()=>{detectedMeet=null;banner()});
  $('#bInstall')&&($('#bInstall').onclick=async()=>{const s=await D.install.state().catch(()=>'unavailable');if(s==='installed'&&D.install.open)D.install.open();else if(s==='available')D.install.request().then(r=>{if(r==='unavailable')toast('Install works from the Claude desktop app.')});else toast('Open this page in the Claude desktop app to install it.')});
  $('#bTry')&&($('#bTry').onclick=()=>{c.engine='builtin';save();bindSettings();status()});
  $('#bPerm')&&($('#bPerm').onclick=grant);
@@ -846,15 +940,16 @@ function onMacHold(ev){
  if(ev==='ready'){wReady=true;log('key listener ready');macPerms();return}
  if(ev.startsWith('err')){log(ev);return}
  if(ev==='DOWN'){log('key down');if(phase!=='idle'){holdSkip=true;return}if(!engineOk){holdSkip=true;toast('Finish engine setup first.');return}
-  holdSkip=false;phase='rec';t0=performance.now();ui();macRec=micStart().catch(e=>{toast('Microphone unavailable: '+e.message);return null});return}
+  holdSkip=false;phase='rec';t0=performance.now();playCue('start');if(D?.os?.frontApp)D.os.frontApp().then(f=>pendingFront=f).catch(()=>{});ui();macRec=micStart().catch(e=>{toast('Microphone unavailable: '+e.message);return null});return}
  if(ev==='LOCKED'){log('hands-free on');$('#live').textContent='Hands-free on. Tap your talk key to finish.';return}
  if(ev==='CANCEL'){if(holdSkip){holdSkip=false;return}log('cancelled: another key was pressed');macDrop();return}
  if(ev==='UP'){log('key released');if(holdSkip||phase!=='rec'){holdSkip=false;return}macUp()}}
 function macDrop(){const p=macRec;macRec=null;phase='idle';ui();p&&p.then(r=>r&&r.stop()).catch(()=>{})}
 async function macUp(){if(performance.now()-t0<400)return macDrop();
  const p=macRec;macRec=null;phase='busy';ui();const t1=performance.now();
- try{const r=await p;if(!r){phase='idle';ui();return}const w=await r.stop();log('recorded '+w.secs.toFixed(1)+'s');
+ try{const r=await p;if(!r){phase='idle';ui();return}const w=await r.stop();playCue('stop');log('recorded '+w.secs.toFixed(1)+'s');
   if(w.secs<.4){phase='idle';ui();return}
+  saveLastWav(w);
   setState('Transcribing…');const raw=await transcribe(w);log('heard in '+Math.round(performance.now()-t1)+' ms: '+raw);
   if(!raw){phase='idle';ui();toast('Heard nothing. Check your microphone.');return}
   await finish(raw,w.secs,t1)}
@@ -877,9 +972,10 @@ function onHold(l,out){if(l.startsWith('mic|')){micsTmp.push(l.split('|').slice(
  if(l.startsWith('warn')){log(l);return}if(l==='hookfail'){log('keyboard hook failed: the key will still type');return}
  if(l==='DOWN'){log('key down');if(phase==='idle'){holdSkip=false;phase='rec';t0=performance.now();ui()}else holdSkip=true;return}
  if(l==='SAVED'){log('key released');if(holdSkip||phase!=='rec'){holdSkip=false;return}holdProcess(out)}}
-async function holdProcess(out){phase='busy';ui();const t1=performance.now();
+async function holdProcess(out){phase='busy';playCue('stop');ui();const t1=performance.now();
  try{const sz=(await D.fs.stat(out)).size,secs=Math.max(0,(sz-44)/32000);log('recorded '+secs.toFixed(1)+'s');
   if(secs<.4){phase='idle';ui();return}
+  saveLastWav({path:out,secs});
   const raw=await transcribe({path:out,secs});log('heard in '+Math.round(performance.now()-t1)+' ms: '+raw);
   if(!raw){phase='idle';ui();toast('Heard nothing. Check your microphone.');return}
   await finish(raw,secs,t1)}
@@ -919,16 +1015,20 @@ async function transcribe(wav){const c=st.cfg;let f=wav.path;if(!f){f=dir+'/rec.
 
 /* ---------- start / stop ---------- */
 async function toggle(fromClick){if(phase==='busy')return;if(phase==='rec')return stop();return start(fromClick)}
+function saveLastWav(w){lastWav=w;const b=$('#retryBtn');if(b)b.hidden=false;if(full&&dir&&w?.bytes)D.fs.writeFile(dir+'/last.wav',w.bytes).catch(()=>{})}
+$('#retryBtn').onclick=async()=>{if(phase!=='idle'||!lastWav)return;phase='busy';ui();
+ try{setState('Retrying…');const raw=await transcribe(lastWav);if(!raw){phase='idle';ui();toast('Still heard nothing.');return}await finish(raw,lastWav.secs||1)}
+ catch(e){phase='idle';ui();toast('Retry failed: '+(e.message||e))}};
 async function start(fromClick){const c=st.cfg;
  if(phase==='meet'){toast('A meeting is recording — stop it from the Notes tab first.');return}
  if(c.engine==='builtin'){if(!dict){toast('Built-in dictation only works inside Claude. Pick another engine in Settings.');return}
-  finals='';liveTxt='';const p=dict.start();phase='rec';ui();p.catch(e=>{phase='idle';ui();toast(e?.code==='not_granted'||/not_granted/.test(e)?'Microphone access was declined.':'Could not start dictation.')});return}
+  finals='';liveTxt='';const p=dict.start();phase='rec';playCue('start');ui();p.catch(e=>{phase='idle';ui();toast(e?.code==='not_granted'||/not_granted/.test(e)?'Microphone access was declined.':'Could not start dictation.')});return}
  if(!engineOk){$('[data-v=settings]').click();toast('Finish engine setup first.');return}
- try{phase='rec';t0=performance.now();ui();rec=await micStart();draw()}catch(e){phase='idle';ui();toast('Microphone unavailable: '+e.message)}}
-async function stop(){const c=st.cfg;phase='busy';ui();
+ try{phase='rec';t0=performance.now();playCue('start');if(D?.os?.frontApp)D.os.frontApp().then(f=>pendingFront=f).catch(()=>{});ui();rec=await micStart();draw()}catch(e){phase='idle';ui();toast('Microphone unavailable: '+e.message)}}
+async function stop(){const c=st.cfg;phase='busy';playCue('stop');ui();
  try{let raw='',secs=0;
   if(c.engine==='builtin'){secs=(performance.now()-t0)/1000;await dict.stop();raw=(finals+' '+liveTxt).trim()}
-  else{const w=await rec.stop();rec=null;secs=w.secs;if(secs<.4){phase='idle';ui();toast('Too short — hold on a moment longer.');return}setState('Transcribing…');raw=await transcribe(w)}
+  else{const w=await rec.stop();rec=null;secs=w.secs;if(secs<.4){phase='idle';ui();toast('Too short — hold on a moment longer.');return}saveLastWav(w);setState('Transcribing…');raw=await transcribe(w)}
   if(!raw){phase='idle';ui();toast('Heard nothing. Check your microphone.');return}
   await finish(raw,secs)}
  catch(e){console.error(e);phase='idle';ui();toast('Something went wrong: '+(e.message||e))}}
@@ -966,10 +1066,16 @@ async function finish(raw,secs,t1){const c=st.cfg;let out;const tf=performance.n
  if(wk.test(raw)){const ins=raw.replace(wk,'');setState('Thinking…');const sel=await grabSelection();
   out=await ai(sel?`You are a writing assistant inside a dictation app. Apply this spoken instruction to the selected text and return ONLY the rewritten text, nothing else.\nInstruction: ${ins}\nSelected text:\n"""${sel}"""`:`You are a writing assistant inside a dictation app. Do what this spoken instruction asks and return ONLY the text to insert at the cursor, nothing else (no preamble, no quotes).\nInstruction: ${ins}`,true);
   if(out==null){phase='idle';ui();toast(c.engine==='groq'?'Command Mode could not reach Groq. Check your key and try again.':'Command Mode needs the Groq engine. Pick it in Settings.');return}}
- else{const vc=voiceCmds(raw);enter=vc.enter;let s=applySnips(applyDict(vc.s));s=s.replace(/(\[\[N[PL]\]\]\s*)+$/,m=>{trail=m.includes('NP')?'\n\n':'\n';return ''});const m=MODES.find(x=>x.id===c.mode);
-  if(c.mode==='raw'||!c.aiClean||(c.mode==='clean'&&words(s)<7&&!NEEDAI.test(s)))out=c.mode==='raw'?s:basic(s);
-  else{setState('Polishing…');const instr=c.mode==='custom'?c.custom:m.p;const terms=st.dict.map(d=>d.to).join(', ');
-   out=await ai(`${instr}\nSpell these terms exactly: ${terms||'(none)'}.\nKeep any URLs or snippet text exactly as written. ${SMART}\nReturn ONLY the final text with no preamble, quotes or explanation.\nDictated text:\n"""${s}"""`,c.mode==='email'||c.mode==='custom');
+ else{const vc=voiceCmds(raw);enter=vc.enter;let s=applySnips(applyDict(vc.s));s=s.replace(/(\[\[N[PL]\]\]\s*)+$/,m=>{trail=m.includes('NP')?'\n\n':'\n';return ''});
+  const front=pendingFront;pendingFront=null;
+  const autoM=c.autoStyle!==false&&!noteTarget?mapAppToMode(front):null;
+  const effMode=autoM||c.mode;
+  if(autoM){log('auto-style: '+effMode+' ('+front.app+')');const al=$('#autoStyleLbl');if(al)al.textContent='Auto-style: '+(MODES.find(x=>x.id===effMode)?.n||effMode)+' ('+front.app+')'}
+  const m=MODES.find(x=>x.id===effMode)||MODES[0];
+  if(effMode==='raw'||!c.aiClean||(effMode==='clean'&&words(s)<7&&!NEEDAI.test(s)))out=effMode==='raw'?s:basic(s);
+  else{setState('Polishing…');const instr=effMode==='custom'?c.custom:m.p;const terms=st.dict.map(d=>d.to).join(', ');
+   let ctxBlock='';if(c.contextAware!==false&&!noteTarget){const sel=await grabSelection();if(sel&&sel.length>2)ctxBlock=`\nContext from surrounding text (for names, spelling and tone only; do not rewrite or include it):\n"""${sel.slice(0,1500)}"""`}
+   out=await ai(`${instr}\nSpell these terms exactly: ${terms||'(none)'}.\nKeep any URLs or snippet text exactly as written. ${SMART}${ctxBlock}\nReturn ONLY the final text with no preamble, quotes or explanation.\nDictated text:\n"""${s}"""`,effMode==='email'||effMode==='custom'||effMode==='code');
    if(out==null)out=basic(s);out=applyDict(out)}out=fixTokens(out)+trail}
  const h={t:Date.now(),raw,out,words:words(out),rw:words(raw),secs,mode:c.mode};st.hist.unshift(h);st.hist=st.hist.slice(0,500);if(c.engine==='groq'){(st.use=st.use||[]).push({t:h.t,secs});st.use.sort((a,b)=>a.t-b.t)}save();renderRecent();
  const nt=noteTarget;noteTarget=null;
@@ -1004,8 +1110,8 @@ function icon(size,tray){const c=document.createElement('canvas');c.width=c.heig
  g.fillStyle='#0b0a0b';g.beginPath();g.roundRect(0,0,256,256,56);g.fill();g.fillStyle='#ff7a1a';g.beginPath();g.arc(128,128,78,0,7);g.fill();
  g.fillStyle='#111110';[[-36,26],[-18,48],[0,64],[18,44],[36,22]].forEach(([x,h])=>{g.beginPath();g.roundRect(128+x-6,128-h/2,12,h,6);g.fill()});return c.toDataURL('image/png')}
 async function setTray(){if(!D?.tray)return;try{if((await D.permissions.state('menu-bar'))!=='granted')return;
- await D.tray.set({icon:icon(64,true),title:phase==='rec'?'● Rec':'',toolTip:phase==='rec'?'Listening — press your hotkey to finish':'Voxa · '+(MODES.find(m=>m.id===st.cfg.mode)?.n||''),
-  menu:[...MODES.map(m=>({label:m.n,type:'radio',checked:st.cfg.mode===m.id,click:()=>{st.cfg.mode=m.id;save();renderChips();setTray()}})),{type:'separator'},{label:'Open Voxa',click:()=>D.window.show()}]})}catch(e){console.warn(e)}}
+ await D.tray.set({icon:icon(64,true),title:phase==='rec'?'● Rec':'',toolTip:phase==='rec'?'Listening — press your hotkey to finish':'Transkript · '+(MODES.find(m=>m.id===st.cfg.mode)?.n||''),
+  menu:[...MODES.map(m=>({label:m.n,type:'radio',checked:st.cfg.mode===m.id,click:()=>{st.cfg.mode=m.id;save();renderChips();setTray()}})),{type:'separator'},{label:'Open Transkript',click:()=>D.window.show()}]})}catch(e){console.warn(e)}}
 async function regHotkey(){if(!D?.globalShortcut)return;try{if(regKey)await D.globalShortcut.unregister(regKey);regKey='';
  if((await D.permissions.state('shortcuts'))==='denied')return status();
  const ok=await D.globalShortcut.register(st.cfg.hotkey,()=>toggle());regKey=ok?st.cfg.hotkey:'';if(!ok)toast('That hotkey is taken. Try another in Settings.')}catch(e){toast('Hotkey not set: '+e.message)}status()}
@@ -1014,7 +1120,15 @@ async function perms(){if(!D?.permissions){$('#perms').innerHTML='<span>Desktop 
  $('#perms').innerHTML=['full-access'].map(k=>`<span>${esc(k.replace('-',' '))}: ${esc(p[k]||'?')}</span>`).join('')}
 async function grant(){try{await D.permissions.request(['full-access'])}catch(e){toast('Permission request failed: '+e.message)}await boot2()}
 async function boot2(){try{plat=await D.os.platform()}catch{}await perms();
- if(!full&&D?.permissions){try{await D.permissions.request(['full-access']);await perms()}catch(e){log('permission prompt: '+e.message)}}if(full){try{home=(await D.os.homedir()).replace(/\\/g,'/');dir=home+'/.voxa';await D.fs.mkdir(dir,{recursive:true});$('#dirLbl').textContent='Data folder: '+dir;await load();macSetup();bindSettings();renderChips();renderRows();renderRecent();renderNotes();renderMeetings()}catch(e){console.error(e)}}
+ if(!full&&D?.permissions){try{await D.permissions.request(['full-access']);await perms()}catch(e){log('permission prompt: '+e.message)}}if(full){try{home=(await D.os.homedir()).replace(/\\/g,'/');dir=home+'/.transkript';await D.fs.mkdir(dir,{recursive:true});
+ try{await D.fs.stat(dir+'/voxa-data.json')}catch{try{const old=await D.fs.readFile(home+'/.voxa/voxa-data.json','utf8');if(old)await D.fs.writeFile(dir+'/voxa-data.json',old,'utf8')}catch{}}
+ $('#dirLbl').textContent='Data folder: '+dir;await load();
+ if(!st.cfg.renameInit){st.cfg.renameInit=true;if(st.cfg.wake==='Transkript')st.cfg.wake='Transkript';save()}
+ macSetup();bindSettings();renderChips();renderRows();renderRecent();renderNotes();renderMeetings();
+ if(D?.meet){D.meet.setAutoDetect(st.cfg.autoDetectMeet!==false).catch(()=>{});
+  D.meet.onDetected(info=>{detectedMeet=info;banner()});
+  D.meet.onStart(info=>{detectedMeet=null;banner();$('[data-v=notes]').click();if(info?.title)$('#meetTitle').value=info.title;if(!meet)startMeeting()})}
+}catch(e){console.error(e)}}
  await macPerms();await startWatcher();startOverlay();showKey();setTray();status()}
 function macSetup(){if(!isMac())return;const c=st.cfg;
  if(!c.macInit){c.macInit=true;if(c.holdKeys.join()==='ControlLeft,AltLeft')c.holdKeys=['AltRight'];c.localCmd=c.localCmd.replace('%USERPROFILE%\\whisper\\','$HOME/whisper/');save()}
@@ -1026,7 +1140,7 @@ addEventListener('focus',()=>{if(isMac())macPerms()});
 $('#permBtn').onclick=()=>D?.permissions?grant():toast('Install the desktop app first.');
 $('#manageBtn').onclick=()=>D?.permissions?D.permissions.manage().then(boot2).catch(e=>toast(e.message)):toast('Install the desktop app first.');
 $('#openDir').onclick=()=>full?D.shell.openPath(dir).catch(e=>toast(e.message)):toast('Needs desktop access.');
-$('#testPaste').onclick=()=>{if(!full)return toast('Needs desktop access.');toast('Click into another app — pasting in 3 seconds…');setTimeout(()=>paste('Hello from Voxa 👋'),3000)};
+$('#testPaste').onclick=()=>{if(!full)return toast('Needs desktop access.');toast('Click into another app — pasting in 3 seconds…');setTimeout(()=>paste('Hello from Transkript 👋'),3000)};
 
 (async()=>{await load();bindSettings();showKey();renderChips();renderRows();renderRecent();draw();status();
  const cl=window.claude;if(!cl?.use)return;
