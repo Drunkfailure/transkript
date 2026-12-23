@@ -3,15 +3,17 @@
 **Hold a key. Speak. Let go.** Clean text lands wherever your cursor is.
 Use it for essays, code, and talking to your AI. You speak about 3x faster than you type.
 
-## [⬇ Download](../../releases/latest)
+## ⬇ Download
 
-Under *Assets*, pick the file for your computer:
+Pick the file for your computer — Mac and Windows builds are in the same release:
 
-| Computer | File |
+| Computer | Download |
 | --- | --- |
-| Mac with Apple Silicon (M1 and newer) | **Voxa-Mac-arm64.dmg** |
-| Intel Mac | **Voxa-Mac-x64.dmg** |
-| Windows 10 / 11 | **Voxa-Windows.zip** |
+| Mac with Apple Silicon (M1 and newer) | [**Voxa-Mac-arm64.dmg**](https://github.com/Drunkfailure/voxa/releases/download/v1.2.0/Voxa-Mac-arm64.dmg) |
+| Intel Mac | [**Voxa-Mac-x64.dmg**](https://github.com/Drunkfailure/voxa/releases/download/v1.2.0/Voxa-Mac-x64.dmg) |
+| Windows 10 / 11 | [**Voxa-Windows.zip**](https://github.com/Drunkfailure/voxa/releases/download/v1.2.0/Voxa-Windows.zip) (portable) · [**Voxa Setup 1.2.0.exe**](https://github.com/Drunkfailure/voxa/releases/download/v1.2.0/Voxa%20Setup%201.2.0.exe) (installer) |
+
+All versions are on the [releases page](https://github.com/Drunkfailure/voxa/releases).
 
 One codebase runs on both platforms. Voxa detects which one you're on and uses the native key listener, recorder, paste and floating pill for it.
 
